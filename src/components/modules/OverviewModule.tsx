@@ -75,18 +75,51 @@ export function OverviewModule({
         aria-label="Pengumuman Lingkungan Terbaru"
         className="glass-card rounded-2xl p-3.5 sm:px-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex items-center justify-between gap-2 sm:shrink-0">
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-emerald-300">
               <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
               Mading RT
             </span>
+
+            {/* Kontrol mobile di baris atas agar tidak menabrak teks */}
+            <div className="flex items-center gap-1.5 sm:hidden">
+              {announcements.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setTickerPaused((p) => !p)}
+                  aria-label={
+                    tickerPaused
+                      ? "Putar rotasi pengumuman"
+                      : "Jeda rotasi pengumuman"
+                  }
+                  className="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-emerald-500/20 bg-white/5 px-2.5 text-xs font-medium text-slate-300 hover:bg-white/10 cursor-pointer"
+                >
+                  {tickerPaused ? (
+                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onNavigate("ronda")}
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 cursor-pointer"
+              >
+                Lihat Semua
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="min-w-0 flex-1">
             {activeTicker ? (
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-slate-100">
+              <div>
+                <p className="text-sm font-semibold leading-snug text-slate-100">
                   {activeTicker.judulHari}
                 </p>
-                <p className="text-xs text-slate-300 line-clamp-1">
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-300 line-clamp-2 sm:line-clamp-1">
                   {activeTicker.isiPetugas}
                 </p>
               </div>
@@ -97,7 +130,8 @@ export function OverviewModule({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Kontrol desktop */}
+          <div className="hidden shrink-0 items-center gap-2 sm:flex">
             {announcements.length > 1 && (
               <button
                 type="button"
@@ -114,9 +148,7 @@ export function OverviewModule({
                 ) : (
                   <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                <span className="hidden sm:inline">
-                  {tickerPaused ? "Putar" : "Jeda"}
-                </span>
+                <span>{tickerPaused ? "Putar" : "Jeda"}</span>
               </button>
             )}
             <button

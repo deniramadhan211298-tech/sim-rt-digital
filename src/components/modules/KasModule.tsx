@@ -250,8 +250,8 @@ export function KasModule({
             </p>
 
             <form onSubmit={handleCreateKas} className="mt-4 space-y-3">
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-300">
                     Periode Bulan
                   </label>
@@ -260,17 +260,17 @@ export function KasModule({
                     required
                     value={formPeriode}
                     onChange={(e) => setFormPeriode(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-2.5 py-2 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                    className="mt-1 box-border min-h-[42px] w-full min-w-0 max-w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none sm:text-xs"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-300">
                     Jenis Transaksi
                   </label>
                   <select
                     value={formJenis}
                     onChange={(e) => setFormJenis(e.target.value as JenisTransaksi)}
-                    className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-2.5 py-2 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                    className="mt-1 box-border min-h-[42px] w-full min-w-0 rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none sm:text-xs"
                   >
                     <option value="IURAN_WARGA">Iuran Warga</option>
                     <option value="BANK_SAMPAH">Bank Sampah</option>
@@ -310,8 +310,8 @@ export function KasModule({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-300">
                     Nominal (Rp)
                   </label>
@@ -322,17 +322,17 @@ export function KasModule({
                     value={formNominal}
                     onChange={(e) => setFormNominal(e.target.value)}
                     placeholder="100000"
-                    className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2 text-sm tabular-nums text-slate-100 focus:border-emerald-400 focus:outline-none"
+                    className="mt-1 box-border min-h-[42px] w-full min-w-0 rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2 text-sm tabular-nums text-slate-100 focus:border-emerald-400 focus:outline-none"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-300">
                     Status Bayar
                   </label>
                   <select
                     value={formStatus}
                     onChange={(e) => setFormStatus(e.target.value as StatusBayar)}
-                    className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-2.5 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
+                    className="mt-1 box-border min-h-[42px] w-full min-w-0 rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
                   >
                     <option value="LUNAS">LUNAS</option>
                     <option value="BELUM">BELUM</option>
@@ -403,7 +403,7 @@ export function KasModule({
                 setPeriodeBulan(next);
                 loadKas(1, false, search, next, jenisFilter, statusFilter);
               }}
-              className="min-h-[40px] rounded-lg border border-emerald-500/20 bg-[#07110d] px-2.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+              className="box-border min-h-[40px] w-full min-w-0 rounded-lg border border-emerald-500/20 bg-[#07110d] px-2.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
             />
 
             <select

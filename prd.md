@@ -103,14 +103,15 @@ Seluruh model menggunakan PostgreSQL (Neon) dengan non-destructive migration (`p
 ---
 
 ## ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
-- **Status Proyek:** Implementasi Lengkap & Terverifikasi Build (`npm run build` & `prisma migrate deploy` + `seed.ts` sukses). Menunggu otorisasi GitHub & Vercel untuk deploy produksi.
+- **Status Proyek:** Live di Production Vercel (`https://warga-rt-digital.vercel.app`) & terhubung ke GitHub (`deniramadhan211298-tech/sim-rt-digital`) + Neon Singapore (`aws-ap-southeast-1`).
 - **Arsitektur Aktif:** Next.js `16.5.1` (App Router, Turbopack, `cacheComponents: true` dengan `<Suspense>`) + TypeScript + Tailwind CSS v4 + Neon Serverless PostgreSQL (`@neondatabase/serverless`, region `aws-ap-southeast-1`) + Prisma ORM `7.10.1` (`@prisma/adapter-neon`, `prisma7.config.ts`) + HTTP-only Cookie JWT (`jose` + `bcryptjs`).
+- **Branding & Ikon:** Menggunakan favicon kustom SVG perisai emerald (`src/app/icon.svg`, tanpa `favicon.ico` bawaan Next.js).
 - **Skema Database Aktif:** `MasterWarga`, `PengajuanSurat`, `LaporAduan`, `KasIuran`, `EvotingPolling`, `EvotingSuara` (`@@unique([pollId, noKk])`), `UmkmInventaris`, `PengumumanRonda`.
-- **Aturan Bisnis Aktif:**
+- **Aturan Bisnis & UI Aktif:**
   - 1 KK = 1 Suara pada setiap polling E-Voting (`@@unique([pollId, noKk])`).
   - Penomoran unik harian sekuensial di dalam transaksi DB (`SRT-`, `ADU-`, `KAS-` berbasis `MAX + 1`).
   - Pengeluaran skala besar (`>= Rp 1.000.000`) oleh Bendahara otomatis berstatus `BELUM` dan hanya dapat disetujui oleh `KETUA_RT`.
   - Seluruh waktu ditampilkan dalam `Asia/Jakarta` (WIB).
-  - Foto bukti aduan dikompresi otomatis di client (JPEG max 960px) sebelum dikirim ke PostgreSQL.
+  - Form 2-kolom (Kas & UMKM) menggunakan `grid-cols-1 sm:grid-cols-2` + `min-w-0 w-full`, dan ticker Mading RT bertingkat rapi di layar HP agar bebas tumpang-tindih.
 - **Log Pembaruan Resmi:**
-  - *Initial Release:* Pembuatan skema Prisma + migrasi `20261209141729_init` + seeder idempoten, auth & RBAC 4 role (`WARGA`, `KETUA_RT`, `BENDAHARA`, `SEKRETARIS`), seluruh modul CRUD/pagination/filter, halaman publik `/verify/[hash]`, dan modal pratinjau cetak Surat Pengantar + Laporan Kas Bulanan.
+  - *Revisi Mobile & Favicon:* Perbaikan layout ticker Mading RT di HP (`OverviewModule.tsx`), penataan ulang form `grid-cols-1 sm:grid-cols-2` & `input[type="month"]` (`KasModule.tsx`, `UmkmInventarisModule.tsx`), serta penggantian favicon default Next.js dengan `src/app/icon.svg`.
