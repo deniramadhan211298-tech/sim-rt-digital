@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleWarga {
+  WARGA
+  KETUA_RT
+  BENDAHARA
+  SEKRETARIS
+}
+
+enum StatusVerifikasi {
+  TERVERIFIKASI
+  PENDING
+}
+
+enum StatusSurat {
+  TERBIT
+  MENUNGGU
+}
+
+enum StatusAduan {
+  BARU
+  DIPROSES
+  SELESAI
+}
+
+enum JenisTransaksi {
+  IURAN_WARGA
+  PEMASUKAN_LAIN
+  PENGELUARAN
+  BANK_SAMPAH
+}
+
+enum StatusBayar {
+  LUNAS
+  BELUM
+}
+
+enum StatusPoll {
+  AKTIF
+  DITUTUP
+}
+
+enum TipeUmkmInventaris {
+  UMKM
+  INVENTARIS
+}
+
+enum TipeInfo {
+  PENGUMUMAN
+  JADWAL_RONDA
+}
+
+model MasterWarga {
+  id               String           @id @default(uuid())
+  nik              String           @unique
+  noKk             String
+  namaLengkap      String
+  blokAlamat       String
+  noWa             String
+  pinHash          String
+  role             RoleWarga        @default(WARGA)
+  statusVerifikasi StatusVerifikasi @default(PENDING)
+  tanggalDaftar    DateTime         @default(now())
+
+  @@index([noKk])
+  @@index([statusVerifikasi])
+}
+
+model PengajuanSurat {
+  id               String      @id @default(uuid())
+  nomorSuratResmi  String      @unique
+  tanggalPengajuan DateTime    @default(now())
+  nikPemohon       String
+  namaPemohon      String
+  jenisSurat       String
+  keperluan        String      @db.Text
+  statusSurat      StatusSurat @default(MENUNGGU)
+  disetujuiOleh    String?
+  hashQr           String      @unique
+
+  @@index([nikPemohon])
+  @@index([statusSurat])
+  @@index([tanggalPengajuan])
+}
+
+model LaporAduan {
+  id            String      @id @default(uuid())
+  nomorAduan    String      @unique
+  tanggalLapor  DateTime    @default(now())
+  kategori      String
+  deskripsi     String      @db.Text
+  patokanAlamat String
+  koordinatGps  String?
+  urlBuktiFoto  String?     @db.Text
+  pelapor       String
+  statusAduan   StatusAduan @default(BARU)
+
+  @@index([kategori])
+  @@index([statusAduan])
+  @@index([tanggalLapor])
+}
+
+model KasIuran {
+  id             String         @id @default(uuid())
+  nomorTransaksi String         @unique
+  tanggal        DateTime       @default(now())
+  periodeBulan   String
+  jenisTransaksi JenisTransaksi
+  noKkTerkait    String?
+  namaKeterangan String
+  nominal        Int
+  statusBayar    StatusBayar    @default(LUNAS)
+  dicatatOleh    String
+
+  @@index([periodeBulan])
+  @@index([jenisTransaksi])
+  @@index([noKkTerkait])
+  @@index([tanggal])
+}
+
+model EvotingPolling {
+  id              String         @id @default(uuid())
+  judulMusyawarah String
+  deskripsi       String         @db.Text
+  opsi1           String
+  opsi2           String
+  opsi3           String?
+  statusPoll      StatusPoll     @default(AKTIF)
+  tanggalBuat     DateTime       @default(now())
+  suara           EvotingSuara[]
+
+  @@index([statusPoll])
+}
+
+model EvotingSuara {
+  id          String         @id @default(uuid())
+  pollId      String
+  noKk        String
+  pilihanOpsi String
+  waktuVote   DateTime       @default(now())
+  poll        EvotingPolling @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, noKk])
+}
+
+model UmkmInventaris {
+  id              String             @id @default(uuid())
+  tipeData        TipeUmkmInventaris
+  namaItem        String
+  kategoriPemilik String
+  deskripsi       String             @db.Text
+  kontakWa        String
+  stokTotal       Int                @default(0)
+  stokTersedia    Int                @default(0)
+
+  @@index([tipeData])
+}
+
+model PengumumanRonda {
+  id            String   @id @default(uuid())
+  tipeInfo      TipeInfo
+  judulHari     String
+  isiPetugas    String   @db.Text
+  tanggalUpdate DateTime @default(now())
+
+  @@index([tipeInfo])
+  @@index([tanggalUpdate])
+}
