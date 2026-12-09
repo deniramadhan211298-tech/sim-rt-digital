@@ -184,3 +184,46 @@ export const createPengumumanRondaSchema = z.object({
     .min(5, "Isi / Daftar Petugas minimal 5 karakter.")
     .max(1000),
 });
+
+export const updatePengaturanSchema = z.object({
+  namaRtRw: z
+    .string()
+    .trim()
+    .min(2, "Nama RT/RW minimal 2 karakter.")
+    .max(40, "Nama RT/RW maksimal 40 karakter."),
+  namaKampungKelurahan: z
+    .string()
+    .trim()
+    .min(2, "Nama Kampung/Kelurahan minimal 2 karakter.")
+    .max(80, "Nama Kampung/Kelurahan maksimal 80 karakter."),
+  alamatSekretariat: z
+    .string()
+    .trim()
+    .min(3, "Alamat Sekretariat minimal 3 karakter.")
+    .max(150, "Alamat Sekretariat maksimal 150 karakter."),
+  namaKetuaRt: z
+    .string()
+    .trim()
+    .min(2, "Nama Ketua RT minimal 2 karakter.")
+    .max(80, "Nama Ketua RT maksimal 80 karakter."),
+  namaBendahara: z
+    .string()
+    .trim()
+    .min(2, "Nama Bendahara minimal 2 karakter.")
+    .max(80, "Nama Bendahara maksimal 80 karakter."),
+  logoDataUrl: z
+    .string()
+    .max(450_000, "Ukuran gambar logo terlalu besar (maks 350 KB).")
+    .optional()
+    .nullable(),
+  stempelAtas: z
+    .string()
+    .trim()
+    .min(2, "Teks stempel atas minimal 2 karakter.")
+    .max(45, "Teks stempel atas maksimal 45 karakter."),
+  stempelBawah: z
+    .string()
+    .trim()
+    .min(2, "Teks stempel bawah minimal 2 karakter.")
+    .max(45, "Teks stempel bawah maksimal 45 karakter."),
+});

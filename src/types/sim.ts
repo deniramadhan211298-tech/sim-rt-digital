@@ -148,3 +148,29 @@ export interface PaginatedResult<T> {
   pageSize: number;
   hasMore: boolean;
 }
+
+export interface PengaturanLingkunganDTO {
+  id: string;
+  namaRtRw: string;
+  namaKampungKelurahan: string;
+  alamatSekretariat: string;
+  namaKetuaRt: string;
+  namaBendahara: string;
+  logoDataUrl: string | null;
+  stempelAtas: string;
+  stempelBawah: string;
+  updatedAtLabel: string;
+}
+
+export const DEFAULT_PENGATURAN_LINGKUNGAN: PengaturanLingkunganDTO = {
+  id: "default",
+  namaRtRw: "RT 03 / RW 08",
+  namaKampungKelurahan: "Kelurahan Sukamaju",
+  alamatSekretariat: "Balai Warga Blok A1 No. 01",
+  namaKetuaRt: "H. Ahmad Fauzi",
+  namaBendahara: "Siti Rahmawati, S.E.",
+  logoDataUrl: null,
+  stempelAtas: "PENGURUS RT 03 • RW 08",
+  stempelBawah: "KELURAHAN SUKAMAJU",
+  updatedAtLabel: "-",
+};

@@ -24,6 +24,17 @@ body {
   min-height: 100vh;
 }
 
+/* Cegah input[type="month"] di iOS Safari meluap keluar kontainer */
+input[type="month"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 .font-heading {
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }

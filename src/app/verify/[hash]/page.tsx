@@ -8,14 +8,18 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { getPengaturanLingkungan } from "@/lib/queries";
 import { formatWibDateTime } from "@/lib/format";
 
 async function VerifyContent({ params }: { params: Promise<{ hash: string }> }) {
   const { hash } = await params;
 
-  const surat = await prisma.pengajuanSurat.findUnique({
-    where: { hashQr: hash },
-  });
+  const [surat, pengaturan] = await Promise.all([
+    prisma.pengajuanSurat.findUnique({
+      where: { hashQr: hash },
+    }),
+    getPengaturanLingkungan(),
+  ]);
 
   if (!surat) {
     return (
@@ -27,7 +31,7 @@ async function VerifyContent({ params }: { params: Promise<{ hash: string }> }) 
           Dokumen Tidak Ditemukan
         </h1>
         <p className="mt-2 text-sm text-slate-300">
-          Kode QR <code className="rounded bg-white/10 px-1.5 py-0.5 text-rose-300">{hash}</code> tidak terdaftar dalam basis data resmi RT 03 / RW 08.
+          Kode QR <code className="rounded bg-white/10 px-1.5 py-0.5 text-rose-300">{hash}</code> tidak terdaftar dalam basis data resmi {pengaturan.namaRtRw} {pengaturan.namaKampungKelurahan}.
         </p>
         <Link
           href="/"
@@ -110,7 +114,7 @@ async function VerifyContent({ params }: { params: Promise<{ hash: string }> }) 
         <div className="rounded-xl border border-emerald-500/15 bg-[#0b1913] p-3.5">
           <dt className="text-xs text-slate-400">Nama Pemohon</dt>
           <dd className="mt-1 font-semibold text-slate-100">
-            {surat.namaPemohon} ({warga?.blokAlamat ?? "RT 03/RW 08"})
+            {surat.namaPemohon} ({warga?.blokAlamat ?? pengaturan.namaRtRw})
           </dd>
         </div>
         <div className="rounded-xl border border-emerald-500/15 bg-[#0b1913] p-3.5 sm:col-span-2">

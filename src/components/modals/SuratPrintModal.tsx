@@ -5,14 +5,19 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { ExternalLink, Printer, X } from "lucide-react";
 import { RtStampSvg } from "@/components/ui/RtStampSvg";
-import type { SuratDTO } from "@/types/sim";
+import type { PengaturanLingkunganDTO, SuratDTO } from "@/types/sim";
 
 interface SuratPrintModalProps {
   surat: SuratDTO | null;
+  pengaturan: PengaturanLingkunganDTO;
   onClose: () => void;
 }
 
-export function SuratPrintModal({ surat, onClose }: SuratPrintModalProps) {
+export function SuratPrintModal({
+  surat,
+  pengaturan,
+  onClose,
+}: SuratPrintModalProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
   useEffect(() => {
@@ -92,16 +97,28 @@ export function SuratPrintModal({ surat, onClose }: SuratPrintModalProps) {
         {/* Kertas Dokumen Putih Bersih (Dual-Theme Print Isolation) */}
         <article className="print-only-sheet rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-10">
           {/* Kop Surat */}
-          <header className="border-b-[3px] border-double border-slate-900 pb-4 text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-700">
-              RUKUN TETANGGA 03 / RUKUN WARGA 08
-            </p>
-            <h1 className="mt-1 text-lg font-extrabold uppercase tracking-wide text-slate-950 sm:text-xl">
-              PENGURUS LINGKUNGAN RT 03 / RW 08 KELURAHAN SUKAMAJU
-            </h1>
-            <p className="mt-1 text-xs text-slate-600">
-              Sekretariat: Balai Warga Blok A1 No. 01 • Portal Digital: SIM-RTRW RT 03/RW 08
-            </p>
+          <header className="flex items-center justify-center gap-4 border-b-[3px] border-double border-slate-900 pb-4 text-center">
+            {pengaturan.logoDataUrl && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={pengaturan.logoDataUrl}
+                alt={`Logo ${pengaturan.namaRtRw}`}
+                className="h-14 w-14 shrink-0 object-contain"
+              />
+            )}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-700">
+                {pengaturan.namaRtRw}
+              </p>
+              <h1 className="mt-1 text-lg font-extrabold uppercase tracking-wide text-slate-950 sm:text-xl">
+                PENGURUS LINGKUNGAN {pengaturan.namaRtRw}{" "}
+                {pengaturan.namaKampungKelurahan}
+              </h1>
+              <p className="mt-1 text-xs text-slate-600">
+                Sekretariat: {pengaturan.alamatSekretariat} • Portal Digital:{" "}
+                {pengaturan.namaRtRw}
+              </p>
+            </div>
           </header>
 
           {/* Judul Surat */}
@@ -123,7 +140,8 @@ export function SuratPrintModal({ surat, onClose }: SuratPrintModalProps) {
           {/* Isi Surat */}
           <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-900">
             <p>
-              Yang bertanda tangan di bawah ini, Ketua RT 03 / RW 08 Kelurahan Sukamaju, dengan ini menerangkan bahwa:
+              Yang bertanda tangan di bawah ini, Ketua {pengaturan.namaRtRw}{" "}
+              {pengaturan.namaKampungKelurahan}, dengan ini menerangkan bahwa:
             </p>
 
             <table className="w-full border-collapse text-sm">
@@ -159,7 +177,7 @@ export function SuratPrintModal({ surat, onClose }: SuratPrintModalProps) {
             </table>
 
             <p>
-              Orang tersebut di atas benar merupakan warga yang berdomisili dan tercatat pada administrasi kependudukan lingkungan RT 03 / RW 08. Surat pengantar ini diberikan untuk dipergunakan sebagaimana mestinya.
+              Orang tersebut di atas benar merupakan warga yang berdomisili dan tercatat pada administrasi kependudukan lingkungan {pengaturan.namaRtRw} {pengaturan.namaKampungKelurahan}. Surat pengantar ini diberikan untuk dipergunakan sebagaimana mestinya.
             </p>
           </div>
 
@@ -188,12 +206,19 @@ export function SuratPrintModal({ surat, onClose }: SuratPrintModalProps) {
             </div>
 
             <div className="min-w-[220px] text-center text-sm text-slate-900">
-              <p>Sukamaju, {surat.tanggalPengajuanShort}</p>
-              <p className="font-semibold">Ketua RT 03 / RW 08</p>
+              <p>
+                {pengaturan.namaKampungKelurahan}, {surat.tanggalPengajuanShort}
+              </p>
+              <p className="font-semibold">Ketua {pengaturan.namaRtRw}</p>
 
               {isTerbit ? (
                 <div className="my-2 flex flex-col items-center">
-                  <RtStampSvg className="-rotate-6" label="SAH • TTE" />
+                  <RtStampSvg
+                    topText={pengaturan.stempelAtas}
+                    bottomText={pengaturan.stempelBawah}
+                    className="-rotate-6"
+                    label="SAH • TTE"
+                  />
                   <p className="mt-1 text-[10px] font-semibold italic text-slate-600">
                     Ditandatangani secara elektronik (TTE)
                   </p>
@@ -205,7 +230,7 @@ export function SuratPrintModal({ surat, onClose }: SuratPrintModalProps) {
               )}
 
               <p className="mt-1 font-bold underline underline-offset-4">
-                {surat.disetujuiOleh ?? "H. Ahmad Fauzi"}
+                {surat.disetujuiOleh ?? pengaturan.namaKetuaRt}
               </p>
             </div>
           </footer>

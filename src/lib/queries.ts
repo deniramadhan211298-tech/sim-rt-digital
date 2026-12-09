@@ -5,19 +5,21 @@ import {
   formatWibDateTime,
   getCurrentPeriodeBulan,
 } from "@/lib/format";
-import type {
-  AduanDTO,
-  DashboardOverviewDTO,
-  InfoRondaDTO,
-  KasDTO,
-  KasSummaryDTO,
-  KkIuranComplianceDTO,
-  MonthlyCashflowBar,
-  PaginatedResult,
-  PollDTO,
-  SuratDTO,
-  UmkmInventarisDTO,
-  WargaDTO,
+import {
+  DEFAULT_PENGATURAN_LINGKUNGAN,
+  type AduanDTO,
+  type DashboardOverviewDTO,
+  type InfoRondaDTO,
+  type KasDTO,
+  type KasSummaryDTO,
+  type KkIuranComplianceDTO,
+  type MonthlyCashflowBar,
+  type PaginatedResult,
+  type PengaturanLingkunganDTO,
+  type PollDTO,
+  type SuratDTO,
+  type UmkmInventarisDTO,
+  type WargaDTO,
 } from "@/types/sim";
 import type {
   JenisTransaksi,
@@ -631,4 +633,29 @@ export async function queryWarga(params: {
     pageSize,
     hasMore: page * pageSize < total,
   };
+}
+
+export async function getPengaturanLingkungan(): Promise<PengaturanLingkunganDTO> {
+  try {
+    const row = await prisma.pengaturanLingkungan.findUnique({
+      where: { id: "default" },
+    });
+    if (!row) {
+      return DEFAULT_PENGATURAN_LINGKUNGAN;
+    }
+    return {
+      id: row.id,
+      namaRtRw: row.namaRtRw,
+      namaKampungKelurahan: row.namaKampungKelurahan,
+      alamatSekretariat: row.alamatSekretariat,
+      namaKetuaRt: row.namaKetuaRt,
+      namaBendahara: row.namaBendahara,
+      logoDataUrl: row.logoDataUrl,
+      stempelAtas: row.stempelAtas,
+      stempelBawah: row.stempelBawah,
+      updatedAtLabel: formatWibDateTime(row.updatedAt),
+    };
+  } catch {
+    return DEFAULT_PENGATURAN_LINGKUNGAN;
+  }
 }

@@ -3,11 +3,15 @@
 import React, { useId } from "react";
 
 interface RtStampSvgProps {
+  topText?: string;
+  bottomText?: string;
   label?: string;
   className?: string;
 }
 
 export function RtStampSvg({
+  topText = "PENGURUS RT 03 • RW 08",
+  bottomText = "KELURAHAN SUKAMAJU",
   label = "SAH • TTE",
   className = "",
 }: RtStampSvgProps) {
@@ -18,18 +22,12 @@ export function RtStampSvg({
   return (
     <svg
       viewBox="0 0 140 140"
-      aria-label="Stempel Resmi RT 03 RW 08"
+      aria-label={`Stempel Resmi ${topText}`}
       className={`h-24 w-24 select-none opacity-85 ${className}`}
     >
       <defs>
-        <path
-          id={topArcId}
-          d="M 22,70 A 48,48 0 1,1 118,70"
-        />
-        <path
-          id={bottomArcId}
-          d="M 118,70 A 48,48 0 1,1 22,70"
-        />
+        <path id={topArcId} d="M 22,70 A 48,48 0 1,1 118,70" />
+        <path id={bottomArcId} d="M 118,70 A 48,48 0 1,1 22,70" />
       </defs>
 
       {/* Lingkaran luar & dalam bergaya tinta stempel resmi */}
@@ -60,26 +58,16 @@ export function RtStampSvg({
       />
 
       {/* Teks melingkar atas */}
-      <text
-        fill="#1e40af"
-        fontSize="10"
-        fontWeight="800"
-        letterSpacing="1.6"
-      >
+      <text fill="#1e40af" fontSize="9.2" fontWeight="800" letterSpacing="1.2">
         <textPath href={`#${topArcId}`} startOffset="50%" textAnchor="middle">
-          PENGURUS RT 03 • RW 08
+          {topText.toUpperCase()}
         </textPath>
       </text>
 
       {/* Teks melingkar bawah */}
-      <text
-        fill="#1e40af"
-        fontSize="9"
-        fontWeight="700"
-        letterSpacing="1.4"
-      >
+      <text fill="#1e40af" fontSize="8.5" fontWeight="700" letterSpacing="1.1">
         <textPath href={`#${bottomArcId}`} startOffset="50%" textAnchor="middle">
-          KELURAHAN SUKAMAJU
+          {bottomText.toUpperCase()}
         </textPath>
       </text>
 

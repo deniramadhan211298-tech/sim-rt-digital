@@ -4,12 +4,17 @@ import React from "react";
 import { Printer, X } from "lucide-react";
 import { RtStampSvg } from "@/components/ui/RtStampSvg";
 import { formatRupiah, formatWibDate } from "@/lib/format";
-import type { KasDTO, KasSummaryDTO } from "@/types/sim";
+import type {
+  KasDTO,
+  KasSummaryDTO,
+  PengaturanLingkunganDTO,
+} from "@/types/sim";
 
 interface KasPrintModalProps {
   open: boolean;
   summary: KasSummaryDTO;
   transactions: KasDTO[];
+  pengaturan: PengaturanLingkunganDTO;
   onClose: () => void;
 }
 
@@ -24,6 +29,7 @@ export function KasPrintModal({
   open,
   summary,
   transactions,
+  pengaturan,
   onClose,
 }: KasPrintModalProps) {
   if (!open) return null;
@@ -45,7 +51,7 @@ export function KasPrintModal({
               Pratinjau Laporan Kas Bulanan ({summary.periodeLabel})
             </p>
             <p className="text-xs text-slate-400">
-              Format laporan resmi RT 03/RW 08 siap cetak atau simpan ke PDF.
+              Format laporan resmi {pengaturan.namaRtRw} siap cetak atau simpan ke PDF.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -70,16 +76,26 @@ export function KasPrintModal({
 
         {/* Kertas Dokumen Putih Bersih */}
         <article className="print-only-sheet rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl sm:p-10">
-          <header className="border-b-[3px] border-double border-slate-900 pb-4 text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-700">
-              LAPORAN PERTANGGUNGJAWABAN KEUANGAN LINGKUNGAN
-            </p>
-            <h1 className="mt-1 text-lg font-extrabold uppercase text-slate-950 sm:text-xl">
-              PENGURUS RT 03 / RW 08 KELURAHAN SUKAMAJU
-            </h1>
-            <p className="mt-1 text-xs font-semibold text-slate-700">
-              Periode Laporan: {summary.periodeLabel} • Dicetak pada {todayLabel}
-            </p>
+          <header className="flex items-center justify-center gap-4 border-b-[3px] border-double border-slate-900 pb-4 text-center">
+            {pengaturan.logoDataUrl && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={pengaturan.logoDataUrl}
+                alt={`Logo ${pengaturan.namaRtRw}`}
+                className="h-14 w-14 shrink-0 object-contain"
+              />
+            )}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-slate-700">
+                LAPORAN PERTANGGUNGJAWABAN KEUANGAN LINGKUNGAN
+              </p>
+              <h1 className="mt-1 text-lg font-extrabold uppercase text-slate-950 sm:text-xl">
+                PENGURUS {pengaturan.namaRtRw} {pengaturan.namaKampungKelurahan}
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-slate-700">
+                Sekretariat: {pengaturan.alamatSekretariat} • Periode: {summary.periodeLabel} • Dicetak {todayLabel}
+              </p>
+            </div>
           </header>
 
           {/* Ringkasan Saldo */}
@@ -226,18 +242,27 @@ export function KasPrintModal({
           <footer className="mt-10 grid grid-cols-2 gap-8 text-center text-xs text-slate-900">
             <div className="flex flex-col items-center">
               <p>Mengetahui,</p>
-              <p className="font-bold">Ketua RT 03 / RW 08</p>
+              <p className="font-bold">Ketua {pengaturan.namaRtRw}</p>
               <div className="my-2 flex flex-col items-center">
-                <RtStampSvg className="-rotate-6 h-20 w-20" label="SAH • TTE" />
+                <RtStampSvg
+                  topText={pengaturan.stempelAtas}
+                  bottomText={pengaturan.stempelBawah}
+                  className="-rotate-6 h-20 w-20"
+                  label="SAH • TTE"
+                />
                 <p className="mt-1 text-[10px] font-semibold italic text-slate-600">
                   Disetujui secara elektronik (TTE)
                 </p>
               </div>
-              <p className="font-bold underline underline-offset-4">H. Ahmad Fauzi</p>
+              <p className="font-bold underline underline-offset-4">
+                {pengaturan.namaKetuaRt}
+              </p>
             </div>
             <div className="flex flex-col items-center">
-              <p>Sukamaju, {todayLabel}</p>
-              <p className="font-bold">Bendahara RT 03 / RW 08</p>
+              <p>
+                {pengaturan.namaKampungKelurahan}, {todayLabel}
+              </p>
+              <p className="font-bold">Bendahara {pengaturan.namaRtRw}</p>
               <div className="my-2 flex h-24 flex-col items-center justify-center">
                 <span className="rounded-md border border-blue-800/40 bg-blue-50/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-blue-900">
                   TTE BENDAHARA TERVERIFIKASI
@@ -246,7 +271,9 @@ export function KasPrintModal({
                   Dicatat &amp; diverifikasi secara elektronik
                 </p>
               </div>
-              <p className="font-bold underline underline-offset-4">Siti Rahmawati, S.E.</p>
+              <p className="font-bold underline underline-offset-4">
+                {pengaturan.namaBendahara}
+              </p>
             </div>
           </footer>
         </article>

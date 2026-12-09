@@ -17,7 +17,11 @@ import {
   fetchSuratAction,
 } from "@/app/actions/surat";
 import type { SessionUser } from "@/lib/auth";
-import type { PaginatedResult, SuratDTO } from "@/types/sim";
+import type {
+  PaginatedResult,
+  PengaturanLingkunganDTO,
+  SuratDTO,
+} from "@/types/sim";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { SkeletonList } from "@/components/ui/Skeleton";
@@ -36,12 +40,14 @@ const JENIS_SURAT_OPTIONS = [
 interface SuratModuleProps {
   currentUser: SessionUser | null;
   initialData: PaginatedResult<SuratDTO>;
+  pengaturan: PengaturanLingkunganDTO;
   onOpenAuth: () => void;
 }
 
 export function SuratModule({
   currentUser,
   initialData,
+  pengaturan,
   onOpenAuth,
 }: SuratModuleProps) {
   const { showToast } = useToast();
@@ -439,6 +445,7 @@ export function SuratModule({
 
       <SuratPrintModal
         surat={previewSurat}
+        pengaturan={pengaturan}
         onClose={() => setPreviewSurat(null)}
       />
 

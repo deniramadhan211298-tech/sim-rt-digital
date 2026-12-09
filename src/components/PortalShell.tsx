@@ -10,6 +10,7 @@ import {
   LogOut,
   MapPin,
   Menu,
+  Settings2,
   ShieldCheck,
   Store,
   UserCheck,
@@ -26,6 +27,7 @@ import type {
   KasDTO,
   KasSummaryDTO,
   PaginatedResult,
+  PengaturanLingkunganDTO,
   PollDTO,
   SuratDTO,
   UmkmInventarisDTO,
@@ -33,6 +35,7 @@ import type {
 } from "@/types/sim";
 import { useToast } from "@/components/ui/ToastProvider";
 import { AuthModal } from "@/components/modals/AuthModal";
+import { PengaturanRtModal } from "@/components/modals/PengaturanRtModal";
 import {
   OverviewModule,
   type NavTabId,
@@ -47,6 +50,7 @@ import { WargaAdminModule } from "@/components/modules/WargaAdminModule";
 
 interface PortalShellProps {
   initialUser: SessionUser | null;
+  initialPengaturan: PengaturanLingkunganDTO;
   overview: DashboardOverviewDTO;
   initialSurat: PaginatedResult<SuratDTO>;
   initialAduan: PaginatedResult<AduanDTO>;
@@ -84,6 +88,7 @@ const ROLE_BADGE_MAP: Record<
 
 export function PortalShell({
   initialUser,
+  initialPengaturan,
   overview,
   initialSurat,
   initialAduan,
@@ -97,8 +102,13 @@ export function PortalShell({
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<NavTabId>("beranda");
   const [currentUser, setCurrentUser] = useState<SessionUser | null>(initialUser);
+  const [pengaturan, setPengaturan] =
+    useState<PengaturanLingkunganDTO>(initialPengaturan);
   const [authOpen, setAuthOpen] = useState(false);
+  const [pengaturanOpen, setPengaturanOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+
+  const isKetuaRt = currentUser?.role === "KETUA_RT";
 
   const isAdminWarga =
     currentUser?.role === "KETUA_RT" || currentUser?.role === "SEKRETARIS";
@@ -170,31 +180,101 @@ export function PortalShell({
   return (
     <div className="min-h-screen flex flex-col pb-24 md:pb-10">
       {/* Top Sticky Glass Navbar */}
-      <header className="no-print sticky top-0 z-50 border-b border-emerald-500/20 bg-[#07110d]/85 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          {/* Brand */}
-          <button
-            type="button"
-            onClick={() => selectTab("beranda")}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-400 shadow-inner">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="font-heading text-sm font-extrabold tracking-tight text-slate-50 sm:text-base">
-                SIM-RTRW <span className="text-emerald-400">Digital</span>
-              </p>
-              <p className="text-[11px] font-medium text-slate-400">
-                RT 03 / RW 08 • Sukamaju
-              </p>
-            </div>
-          </button>
+      <header className="no-print sticky top-0 z-50 border-b border-emerald-500/20 bg-[#07110d]/90 backdrop-blur-lg">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          {/* Baris 1: Brand Kiri + Profil & Aksi Kanan (Anti-Patah di Laptop) */}
+          <div className="flex items-center justify-between gap-3 py-3">
+            {/* Brand */}
+            <button
+              type="button"
+              onClick={() => selectTab("beranda")}
+              className="flex min-w-0 items-center gap-2.5 text-left cursor-pointer"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-400 shadow-inner">
+                {pengaturan.logoDataUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={pengaturan.logoDataUrl}
+                    alt={`Logo ${pengaturan.namaRtRw}`}
+                    className="h-full w-full object-contain p-1"
+                  />
+                ) : (
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate font-heading text-sm font-extrabold tracking-tight text-slate-50 sm:text-base">
+                  SIM-RTRW <span className="text-emerald-400">Digital</span>
+                </p>
+                <p className="truncate text-[11px] font-medium text-slate-400">
+                  {pengaturan.namaRtRw} • {pengaturan.namaKampungKelurahan}
+                </p>
+              </div>
+            </button>
 
-          {/* Desktop Navigation Tabs */}
+            {/* User Badge & Auth Action */}
+            <div className="flex shrink-0 items-center gap-2">
+              {currentUser && roleBadge ? (
+                <>
+                  <div className="hidden text-right sm:block">
+                    <p className="whitespace-nowrap text-xs font-bold leading-tight text-slate-100">
+                      {currentUser.namaLengkap}
+                    </p>
+                    <p className="max-w-[200px] truncate text-[10px] text-slate-400">
+                      {currentUser.blokAlamat}
+                    </p>
+                  </div>
+                  <span
+                    className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold ${roleBadge.style}`}
+                  >
+                    {roleBadge.label}
+                  </span>
+                  {isKetuaRt && (
+                    <button
+                      type="button"
+                      onClick={() => setPengaturanOpen(true)}
+                      title="Pengaturan Identitas, Logo & Stempel RT"
+                      className="hidden sm:inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-400/35 bg-emerald-500/15 px-2.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                    >
+                      <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Pengaturan RT</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAuthOpen(true)}
+                    title="Ganti Akun / Demo Role"
+                    className="hidden sm:inline-flex min-h-[36px] shrink-0 items-center whitespace-nowrap rounded-lg border border-emerald-500/25 bg-white/5 px-2.5 text-[11px] font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+                  >
+                    Ganti Akun
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    aria-label="Keluar dari sesi"
+                    className="inline-flex min-h-[38px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 cursor-pointer"
+                  >
+                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="hidden md:inline">Keluar</span>
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthOpen(true)}
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:bg-emerald-400 cursor-pointer"
+                >
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  <span>Masuk / Daftar</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Baris 2 (Desktop): Tab Menu Navigasi Lega */}
           <nav
             aria-label="Navigasi Utama"
-            className="hidden md:flex md:flex-wrap md:items-center md:gap-1"
+            className="hidden border-t border-emerald-500/15 py-2 md:flex md:flex-wrap md:items-center md:gap-1.5"
           >
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
@@ -204,7 +284,7 @@ export function PortalShell({
                   key={item.id}
                   type="button"
                   onClick={() => selectTab(item.id)}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                     active
                       ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20"
                       : "text-slate-300 hover:bg-emerald-500/10 hover:text-emerald-200"
@@ -216,53 +296,6 @@ export function PortalShell({
               );
             })}
           </nav>
-
-          {/* User Badge & Auth Action */}
-          <div className="flex items-center gap-2">
-            {currentUser && roleBadge ? (
-              <>
-                <div className="hidden text-right sm:block">
-                  <p className="text-xs font-bold text-slate-100 leading-tight">
-                    {currentUser.namaLengkap}
-                  </p>
-                  <p className="text-[10px] text-slate-400">
-                    {currentUser.blokAlamat}
-                  </p>
-                </div>
-                <span
-                  className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${roleBadge.style}`}
-                >
-                  {roleBadge.label}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setAuthOpen(true)}
-                  title="Ganti Akun / Demo Role"
-                  className="hidden sm:inline-flex min-h-[36px] items-center rounded-lg border border-emerald-500/25 bg-white/5 px-2.5 text-[11px] font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
-                >
-                  Ganti Akun
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  aria-label="Keluar dari sesi"
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/20 cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden lg:inline">Keluar</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-md shadow-emerald-500/20 hover:bg-emerald-400 cursor-pointer"
-              >
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                <span>Masuk / Daftar</span>
-              </button>
-            )}
-          </div>
         </div>
       </header>
 
@@ -271,6 +304,7 @@ export function PortalShell({
         {activeTab === "beranda" && (
           <OverviewModule
             overview={overview}
+            pengaturan={pengaturan}
             currentUser={currentUser}
             onNavigate={selectTab}
             onOpenAuth={() => setAuthOpen(true)}
@@ -281,6 +315,7 @@ export function PortalShell({
             key={`surat-${currentUser?.id ?? "guest"}-${initialSurat.total}`}
             currentUser={currentUser}
             initialData={initialSurat}
+            pengaturan={pengaturan}
             onOpenAuth={() => setAuthOpen(true)}
           />
         )}
@@ -298,6 +333,7 @@ export function PortalShell({
             currentUser={currentUser}
             initialPagination={initialKas.pagination}
             initialSummary={initialKas.summary}
+            pengaturan={pengaturan}
           />
         )}
         {activeTab === "voting" && (
@@ -417,7 +453,21 @@ export function PortalShell({
               })}
             </div>
 
-            <div className="mt-4 border-t border-emerald-500/15 pt-4">
+            <div className="mt-4 border-t border-emerald-500/15 pt-4 space-y-3">
+              {isKetuaRt && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    setPengaturanOpen(true);
+                  }}
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-4 text-xs font-bold text-emerald-300 cursor-pointer"
+                >
+                  <Settings2 className="h-4 w-4" aria-hidden="true" />
+                  Pengaturan Identitas, Logo &amp; Stempel RT
+                </button>
+              )}
+
               {currentUser ? (
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -470,6 +520,19 @@ export function PortalShell({
         onClose={() => setAuthOpen(false)}
         onAuthenticated={handleAuthenticated}
       />
+
+      {isKetuaRt && (
+        <PengaturanRtModal
+          key={`pengaturan-${pengaturan.updatedAtLabel}`}
+          open={pengaturanOpen}
+          pengaturan={pengaturan}
+          onClose={() => setPengaturanOpen(false)}
+          onSaved={(updated) => {
+            setPengaturan(updated);
+            router.refresh();
+          }}
+        />
+      )}
     </div>
   );
 }

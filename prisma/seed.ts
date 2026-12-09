@@ -510,6 +510,23 @@ async function main() {
     });
   }
 
+  // 8. PengaturanLingkungan (Idempotent singleton "default")
+  await prisma.pengaturanLingkungan.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      namaRtRw: "RT 03 / RW 08",
+      namaKampungKelurahan: "Kelurahan Sukamaju",
+      alamatSekretariat: "Balai Warga Blok A1 No. 01",
+      namaKetuaRt: "H. Ahmad Fauzi",
+      namaBendahara: "Siti Rahmawati, S.E.",
+      logoDataUrl: null,
+      stempelAtas: "PENGURUS RT 03 • RW 08",
+      stempelBawah: "KELURAHAN SUKAMAJU",
+    },
+  });
+
   console.log("Seed SIM-RTRW Digital RT 03/RW 08 selesai (idempotent upsert).");
 }
 

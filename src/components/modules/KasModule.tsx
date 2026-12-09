@@ -17,7 +17,12 @@ import {
 } from "@/app/actions/kas";
 import { formatRupiah, getCurrentPeriodeBulan } from "@/lib/format";
 import type { SessionUser } from "@/lib/auth";
-import type { KasDTO, KasSummaryDTO, PaginatedResult } from "@/types/sim";
+import type {
+  KasDTO,
+  KasSummaryDTO,
+  PaginatedResult,
+  PengaturanLingkunganDTO,
+} from "@/types/sim";
 import type { JenisTransaksi, StatusBayar } from "@/generated/prisma/enums";
 import { useToast } from "@/components/ui/ToastProvider";
 import { SkeletonList } from "@/components/ui/Skeleton";
@@ -27,6 +32,7 @@ interface KasModuleProps {
   currentUser: SessionUser | null;
   initialPagination: PaginatedResult<KasDTO>;
   initialSummary: KasSummaryDTO;
+  pengaturan: PengaturanLingkunganDTO;
 }
 
 const JENIS_BADGE: Record<
@@ -55,6 +61,7 @@ export function KasModule({
   currentUser,
   initialPagination,
   initialSummary,
+  pengaturan,
 }: KasModuleProps) {
   const { showToast } = useToast();
   const [pagination, setPagination] =
@@ -255,13 +262,15 @@ export function KasModule({
                   <label className="block text-xs font-semibold text-slate-300">
                     Periode Bulan
                   </label>
-                  <input
-                    type="month"
-                    required
-                    value={formPeriode}
-                    onChange={(e) => setFormPeriode(e.target.value)}
-                    className="mt-1 box-border min-h-[42px] w-full min-w-0 max-w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none sm:text-xs"
-                  />
+                  <div className="mt-1 w-full min-w-0 overflow-hidden rounded-lg border border-emerald-500/25 bg-[#07110d] focus-within:border-emerald-400">
+                    <input
+                      type="month"
+                      required
+                      value={formPeriode}
+                      onChange={(e) => setFormPeriode(e.target.value)}
+                      className="min-h-[42px] w-full min-w-0 max-w-full appearance-none border-0 bg-transparent px-3 py-2 text-sm text-slate-100 focus:outline-none sm:text-xs"
+                    />
+                  </div>
                 </div>
                 <div className="min-w-0">
                   <label className="block text-xs font-semibold text-slate-300">
@@ -395,16 +404,18 @@ export function KasModule({
               />
             </div>
 
-            <input
-              type="month"
-              value={periodeBulan === "ALL" ? "" : periodeBulan}
-              onChange={(e) => {
-                const next = e.target.value || "ALL";
-                setPeriodeBulan(next);
-                loadKas(1, false, search, next, jenisFilter, statusFilter);
-              }}
-              className="box-border min-h-[40px] w-full min-w-0 rounded-lg border border-emerald-500/20 bg-[#07110d] px-2.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
-            />
+            <div className="w-full min-w-0 overflow-hidden rounded-lg border border-emerald-500/20 bg-[#07110d] focus-within:border-emerald-400">
+              <input
+                type="month"
+                value={periodeBulan === "ALL" ? "" : periodeBulan}
+                onChange={(e) => {
+                  const next = e.target.value || "ALL";
+                  setPeriodeBulan(next);
+                  loadKas(1, false, search, next, jenisFilter, statusFilter);
+                }}
+                className="min-h-[40px] w-full min-w-0 max-w-full appearance-none border-0 bg-transparent px-3 text-xs text-slate-100 focus:outline-none"
+              />
+            </div>
 
             <select
               value={jenisFilter}
@@ -582,6 +593,7 @@ export function KasModule({
         open={printOpen}
         summary={summary}
         transactions={pagination.items}
+        pengaturan={pengaturan}
         onClose={() => setPrintOpen(false)}
       />
     </div>

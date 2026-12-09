@@ -106,13 +106,14 @@ Seluruh model menggunakan PostgreSQL (Neon) dengan non-destructive migration (`p
 - **Status Proyek:** Live di Production Vercel (`https://warga-rt-digital.vercel.app`) & terhubung ke GitHub (`deniramadhan211298-tech/sim-rt-digital`) + Neon Singapore (`aws-ap-southeast-1`).
 - **Arsitektur Aktif:** Next.js `16.5.1` (App Router, Turbopack, `cacheComponents: true` dengan `<Suspense>`) + TypeScript + Tailwind CSS v4 + Neon Serverless PostgreSQL (`@neondatabase/serverless`, region `aws-ap-southeast-1`) + Prisma ORM `7.10.1` (`@prisma/adapter-neon`, `prisma7.config.ts`) + HTTP-only Cookie JWT (`jose` + `bcryptjs`).
 - **Branding & Ikon:** Menggunakan favicon kustom SVG perisai emerald (`src/app/icon.svg`, tanpa `favicon.ico` bawaan Next.js).
-- **Skema Database Aktif:** `MasterWarga`, `PengajuanSurat`, `LaporAduan`, `KasIuran`, `EvotingPolling`, `EvotingSuara` (`@@unique([pollId, noKk])`), `UmkmInventaris`, `PengumumanRonda`.
+- **Skema Database Aktif:** `MasterWarga`, `PengajuanSurat`, `LaporAduan`, `KasIuran`, `EvotingPolling`, `EvotingSuara` (`@@unique([pollId, noKk])`), `UmkmInventaris`, `PengumumanRonda`, `PengaturanLingkungan`.
 - **Aturan Bisnis & UI Aktif:**
   - 1 KK = 1 Suara pada setiap polling E-Voting (`@@unique([pollId, noKk])`).
   - Penomoran unik harian sekuensial di dalam transaksi DB (`SRT-`, `ADU-`, `KAS-` berbasis `MAX + 1`).
   - Pengeluaran skala besar (`>= Rp 1.000.000`) oleh Bendahara otomatis berstatus `BELUM` dan hanya dapat disetujui oleh `KETUA_RT`.
+  - Hanya role `KETUA_RT` yang dapat mengubah identitas lingkungan (`namaRtRw`, `namaKampungKelurahan`, `alamatSekretariat`, `namaKetuaRt`, `namaBendahara`), teks stempel, dan logo custom RT (`PengaturanLingkungan`).
   - Seluruh waktu ditampilkan dalam `Asia/Jakarta` (WIB).
-  - Form 2-kolom (Kas & UMKM) menggunakan `grid-cols-1 sm:grid-cols-2` + `min-w-0 w-full`, dan ticker Mading RT bertingkat rapi di layar HP agar bebas tumpang-tindih.
-  - Dokumen cetak Surat Pengantar (`TERBIT`) & Laporan Kas Bulanan menampilkan Stempel Resmi SVG RT 03/RW 08 (`RtStampSvg.tsx`) + keterangan Tanda Tangan Elektronik (TTE) bersama QR Code verifikasi (`/verify/[hash]`).
+  - Navbar desktop menggunakan tata letak 2 baris lega (brand + profil `shrink-0 whitespace-nowrap` di atas, tab menu di bawah) agar nama/badge tidak terlipat di laptop; input bulan (`type="month"`) dibungkus `overflow-hidden min-w-0 appearance-none` agar sejajar di iOS Safari.
+  - Dokumen cetak Surat Pengantar (`TERBIT`) & Laporan Kas Bulanan menampilkan logo custom RT (bila ada), identitas lingkungan dinamis, dan Stempel Resmi SVG (`RtStampSvg.tsx`) + keterangan Tanda Tangan Elektronik (TTE) bersama QR Code verifikasi (`/verify/[hash]`).
 - **Log Pembaruan Resmi:**
-  - *Revisi Stempel TTE (Opsi C):* Penambahan komponen stempel SVG resmi RT 03/RW 08 (`RtStampSvg.tsx`) dan label Tanda Tangan Elektronik pada `SuratPrintModal.tsx` (ketika berstatus `TERBIT`) serta `KasPrintModal.tsx`.
+  - *Revisi Pengaturan RT, Navbar & Filter Bulan:* Penambahan tabel `PengaturanLingkungan` + modal Pengaturan RT khusus `KETUA_RT` (custom RT/RW, Kampung/Kelurahan, Pejabat, Logo RT & Stempel), perbaikan navbar desktop 2 baris anti-patah, dan penyelarasan lebar filter `input[type="month"]` di HP.

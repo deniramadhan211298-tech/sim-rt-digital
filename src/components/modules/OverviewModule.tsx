@@ -16,7 +16,10 @@ import {
   Store,
 } from "lucide-react";
 import { formatPeriodeLabel, formatRupiah } from "@/lib/format";
-import type { DashboardOverviewDTO } from "@/types/sim";
+import type {
+  DashboardOverviewDTO,
+  PengaturanLingkunganDTO,
+} from "@/types/sim";
 import type { SessionUser } from "@/lib/auth";
 
 export type NavTabId =
@@ -31,6 +34,7 @@ export type NavTabId =
 
 interface OverviewModuleProps {
   overview: DashboardOverviewDTO;
+  pengaturan: PengaturanLingkunganDTO;
   currentUser: SessionUser | null;
   onNavigate: (tab: NavTabId) => void;
   onOpenAuth: () => void;
@@ -38,6 +42,7 @@ interface OverviewModuleProps {
 
 export function OverviewModule({
   overview,
+  pengaturan,
   currentUser,
   onNavigate,
   onOpenAuth,
@@ -169,7 +174,7 @@ export function OverviewModule({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
               <Home className="h-3.5 w-3.5" aria-hidden="true" />
-              Lingkungan RT 03 / RW 08 • Kelurahan Sukamaju
+              Lingkungan {pengaturan.namaRtRw} • {pengaturan.namaKampungKelurahan}
             </div>
             <h1 className="font-heading text-2xl font-extrabold tracking-tight text-slate-50 sm:text-3xl">
               Portal Manajemen & Transparansi Warga Digital

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth";
 import {
   getDashboardOverview,
+  getPengaturanLingkungan,
   queryAduan,
   queryInfoRonda,
   queryKas,
@@ -22,6 +23,7 @@ async function PortalDataLoader() {
 
   const [
     overview,
+    initialPengaturan,
     initialSurat,
     initialAduan,
     initialKas,
@@ -31,6 +33,7 @@ async function PortalDataLoader() {
     initialWarga,
   ] = await Promise.all([
     getDashboardOverview(),
+    getPengaturanLingkungan(),
     user
       ? querySurat({
           page: 1,
@@ -67,6 +70,7 @@ async function PortalDataLoader() {
   return (
     <PortalShell
       initialUser={user}
+      initialPengaturan={initialPengaturan}
       overview={overview}
       initialSurat={initialSurat}
       initialAduan={initialAduan}
