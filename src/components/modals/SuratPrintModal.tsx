@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { ExternalLink, Printer, X } from "lucide-react";
+import { RtStampSvg } from "@/components/ui/RtStampSvg";
 import type { SuratDTO } from "@/types/sim";
 
 interface SuratPrintModalProps {
@@ -190,11 +191,18 @@ export function SuratPrintModal({ surat, onClose }: SuratPrintModalProps) {
               <p>Sukamaju, {surat.tanggalPengajuanShort}</p>
               <p className="font-semibold">Ketua RT 03 / RW 08</p>
 
-              <div className="my-3 inline-flex items-center justify-center rounded-md border-2 border-dashed border-emerald-700/60 bg-emerald-50 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-emerald-900">
-                {isTerbit
-                  ? "DITANDATANGANI SECARA DIGITAL"
-                  : "MENUNGGU APPROVAL KETUA RT"}
-              </div>
+              {isTerbit ? (
+                <div className="my-2 flex flex-col items-center">
+                  <RtStampSvg className="-rotate-6" label="SAH • TTE" />
+                  <p className="mt-1 text-[10px] font-semibold italic text-slate-600">
+                    Ditandatangani secara elektronik (TTE)
+                  </p>
+                </div>
+              ) : (
+                <div className="my-3 inline-flex items-center justify-center rounded-md border-2 border-dashed border-amber-600/60 bg-amber-50 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-amber-900">
+                  MENUNGGU APPROVAL KETUA RT
+                </div>
+              )}
 
               <p className="mt-1 font-bold underline underline-offset-4">
                 {surat.disetujuiOleh ?? "H. Ahmad Fauzi"}

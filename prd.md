@@ -113,5 +113,6 @@ Seluruh model menggunakan PostgreSQL (Neon) dengan non-destructive migration (`p
   - Pengeluaran skala besar (`>= Rp 1.000.000`) oleh Bendahara otomatis berstatus `BELUM` dan hanya dapat disetujui oleh `KETUA_RT`.
   - Seluruh waktu ditampilkan dalam `Asia/Jakarta` (WIB).
   - Form 2-kolom (Kas & UMKM) menggunakan `grid-cols-1 sm:grid-cols-2` + `min-w-0 w-full`, dan ticker Mading RT bertingkat rapi di layar HP agar bebas tumpang-tindih.
+  - Dokumen cetak Surat Pengantar (`TERBIT`) & Laporan Kas Bulanan menampilkan Stempel Resmi SVG RT 03/RW 08 (`RtStampSvg.tsx`) + keterangan Tanda Tangan Elektronik (TTE) bersama QR Code verifikasi (`/verify/[hash]`).
 - **Log Pembaruan Resmi:**
-  - *Revisi Mobile & Favicon:* Perbaikan layout ticker Mading RT di HP (`OverviewModule.tsx`), penataan ulang form `grid-cols-1 sm:grid-cols-2` & `input[type="month"]` (`KasModule.tsx`, `UmkmInventarisModule.tsx`), serta penggantian favicon default Next.js dengan `src/app/icon.svg`.
+  - *Revisi Stempel TTE (Opsi C):* Penambahan komponen stempel SVG resmi RT 03/RW 08 (`RtStampSvg.tsx`) dan label Tanda Tangan Elektronik pada `SuratPrintModal.tsx` (ketika berstatus `TERBIT`) serta `KasPrintModal.tsx`.

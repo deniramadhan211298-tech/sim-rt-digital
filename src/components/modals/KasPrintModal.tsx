@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Printer, X } from "lucide-react";
+import { RtStampSvg } from "@/components/ui/RtStampSvg";
 import { formatRupiah, formatWibDate } from "@/lib/format";
 import type { KasDTO, KasSummaryDTO } from "@/types/sim";
 
@@ -221,18 +222,30 @@ export function KasPrintModal({
             </div>
           </section>
 
-          {/* Kolom Tanda Tangan Resmi */}
+          {/* Kolom Tanda Tangan Resmi & Stempel TTE */}
           <footer className="mt-10 grid grid-cols-2 gap-8 text-center text-xs text-slate-900">
-            <div>
+            <div className="flex flex-col items-center">
               <p>Mengetahui,</p>
               <p className="font-bold">Ketua RT 03 / RW 08</p>
-              <div className="h-16" />
+              <div className="my-2 flex flex-col items-center">
+                <RtStampSvg className="-rotate-6 h-20 w-20" label="SAH • TTE" />
+                <p className="mt-1 text-[10px] font-semibold italic text-slate-600">
+                  Disetujui secara elektronik (TTE)
+                </p>
+              </div>
               <p className="font-bold underline underline-offset-4">H. Ahmad Fauzi</p>
             </div>
-            <div>
+            <div className="flex flex-col items-center">
               <p>Sukamaju, {todayLabel}</p>
               <p className="font-bold">Bendahara RT 03 / RW 08</p>
-              <div className="h-16" />
+              <div className="my-2 flex h-24 flex-col items-center justify-center">
+                <span className="rounded-md border border-blue-800/40 bg-blue-50/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-blue-900">
+                  TTE BENDAHARA TERVERIFIKASI
+                </span>
+                <p className="mt-1.5 text-[10px] font-semibold italic text-slate-600">
+                  Dicatat &amp; diverifikasi secara elektronik
+                </p>
+              </div>
               <p className="font-bold underline underline-offset-4">Siti Rahmawati, S.E.</p>
             </div>
           </footer>
