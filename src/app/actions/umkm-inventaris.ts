@@ -138,7 +138,7 @@ export async function pinjamInventarisAction(
 
 const returnSchema = z.object({
   itemId: z.string().min(1),
-  jumlahKembali: z.number().int().min(1).max(500),
+  jumlahKembali: z.number().int().min(1, "Minimal 1 unit.").max(10000),
 });
 
 export async function kembalikanInventarisAction(
@@ -148,7 +148,10 @@ export async function kembalikanInventarisAction(
     await requireVerifiedUser(["SEKRETARIS", "KETUA_RT"]);
     const parsed = returnSchema.safeParse(input);
     if (!parsed.success) {
-      return { ok: false, error: "Jumlah pengembalian tidak valid." };
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? "Jumlah pengembalian tidak valid.",
+      };
     }
 
     const updated = await prisma.$transaction(async (tx) => {
@@ -159,14 +162,19 @@ export async function kembalikanInventarisAction(
         throw new Error("Aset inventaris tidak ditemukan.");
       }
 
-      const nextAvailable = Math.min(
-        item.stokTotal,
-        item.stokTersedia + parsed.data.jumlahKembali
-      );
+      const sedangDipinjam = Math.max(0, item.stokTotal - item.stokTersedia);
+      if (sedangDipinjam === 0) {
+        throw new Error("Seluruh unit sudah tersedia di gudang.");
+      }
+      if (parsed.data.jumlahKembali > sedangDipinjam) {
+        throw new Error(
+          `Jumlah pengembalian (${parsed.data.jumlahKembali}) melebihi unit yang sedang dipinjam (${sedangDipinjam}).`
+        );
+      }
 
       return tx.umkmInventaris.update({
         where: { id: item.id },
-        data: { stokTersedia: nextAvailable },
+        data: { stokTersedia: item.stokTersedia + parsed.data.jumlahKembali },
       });
     });
 
@@ -174,13 +182,83 @@ export async function kembalikanInventarisAction(
 
     return {
       ok: true,
-      message: `Stok tersedia ${updated.namaItem} diperbarui menjadi ${updated.stokTersedia} unit.`,
+      message: `${parsed.data.jumlahKembali} unit ${updated.namaItem} dicatat kembali (Tersedia: ${updated.stokTersedia}/${updated.stokTotal}).`,
       data: updated,
     };
   } catch (err) {
     return {
       ok: false,
       error: err instanceof Error ? err.message : "Gagal mencatat pengembalian.",
+    };
+  }
+}
+
+const adjustStokSchema = z.object({
+  itemId: z.string().min(1),
+  mode: z.enum(["TAMBAH", "KURANGI"]),
+  jumlah: z.number().int().min(1, "Minimal 1 unit.").max(10000),
+});
+
+export async function sesuaikanStokInventarisAction(
+  input: unknown
+): Promise<ActionResult<UmkmInventarisDTO>> {
+  try {
+    await requireVerifiedUser(["SEKRETARIS", "KETUA_RT"]);
+    const parsed = adjustStokSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? "Data penyesuaian stok tidak valid.",
+      };
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const item = await tx.umkmInventaris.findUnique({
+        where: { id: parsed.data.itemId },
+      });
+      if (!item || item.tipeData !== "INVENTARIS") {
+        throw new Error("Aset inventaris tidak ditemukan.");
+      }
+
+      if (parsed.data.mode === "TAMBAH") {
+        return tx.umkmInventaris.update({
+          where: { id: item.id },
+          data: {
+            stokTotal: item.stokTotal + parsed.data.jumlah,
+            stokTersedia: item.stokTersedia + parsed.data.jumlah,
+          },
+        });
+      }
+
+      if (parsed.data.jumlah > item.stokTersedia) {
+        throw new Error(
+          `Stok tersedia di gudang saat ini ${item.stokTersedia} unit. Catat pengembalian unit yang dipinjam terlebih dahulu sebelum mengurangi stok.`
+        );
+      }
+
+      return tx.umkmInventaris.update({
+        where: { id: item.id },
+        data: {
+          stokTotal: item.stokTotal - parsed.data.jumlah,
+          stokTersedia: item.stokTersedia - parsed.data.jumlah,
+        },
+      });
+    });
+
+    revalidatePath("/");
+
+    return {
+      ok: true,
+      message:
+        parsed.data.mode === "TAMBAH"
+          ? `Stok ${updated.namaItem} bertambah +${parsed.data.jumlah} unit (${updated.stokTersedia}/${updated.stokTotal}).`
+          : `Stok ${updated.namaItem} dikurangi -${parsed.data.jumlah} unit (${updated.stokTersedia}/${updated.stokTotal}).`,
+      data: updated,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Gagal menyesuaikan stok inventaris.",
     };
   }
 }

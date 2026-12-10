@@ -2,10 +2,12 @@
 
 import React, { useCallback, useState } from "react";
 import {
+  Boxes,
   MessageCircle,
   PackageCheck,
   PlusCircle,
   RefreshCw,
+  RotateCcw,
   Search,
   Store,
   Trash2,
@@ -18,6 +20,7 @@ import {
   fetchUmkmInventarisAction,
   kembalikanInventarisAction,
   pinjamInventarisAction,
+  sesuaikanStokInventarisAction,
 } from "@/app/actions/umkm-inventaris";
 import { formatWhatsAppUrl } from "@/lib/format";
 import type { SessionUser } from "@/lib/auth";
@@ -70,6 +73,17 @@ export function UmkmInventarisModule({
   // Modal Hapus (Ketua RT & Sekretaris)
   const [deleteTarget, setDeleteTarget] = useState<UmkmInventarisDTO | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  // Modal Catat Pengembalian Manual (Ketua RT & Sekretaris)
+  const [returnTarget, setReturnTarget] = useState<UmkmInventarisDTO | null>(null);
+  const [jumlahKembali, setJumlahKembali] = useState("1");
+  const [savingReturn, setSavingReturn] = useState(false);
+
+  // Modal Kelola Stok (+Tambah / -Kurangi Rusak) (Ketua RT & Sekretaris)
+  const [stokTarget, setStokTarget] = useState<UmkmInventarisDTO | null>(null);
+  const [stokMode, setStokMode] = useState<"TAMBAH" | "KURANGI">("TAMBAH");
+  const [jumlahStokUbah, setJumlahStokUbah] = useState("1");
+  const [savingStok, setSavingStok] = useState(false);
 
   const isPengurusInventaris =
     currentUser?.role === "SEKRETARIS" || currentUser?.role === "KETUA_RT";
@@ -176,20 +190,67 @@ export function UmkmInventarisModule({
     }
   }
 
-  async function handleReturnOne(item: UmkmInventarisDTO) {
-    const res = await kembalikanInventarisAction({
-      itemId: item.id,
-      jumlahKembali: 1,
-    });
-    if (!res.ok) {
-      showToast("Gagal Update Stok", "error", res.error);
+  async function handleReturnSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!returnTarget) return;
+    const qty = Number.parseInt(jumlahKembali, 10);
+    if (!Number.isFinite(qty) || qty < 1) {
+      showToast("Jumlah Tidak Valid", "error", "Minimal catat 1 unit kembali.");
       return;
     }
-    setData((prev) => ({
-      ...prev,
-      items: prev.items.map((x) => (x.id === item.id ? res.data : x)),
-    }));
-    showToast("Pengembalian Dicatat", "success", res.message);
+
+    setSavingReturn(true);
+    try {
+      const res = await kembalikanInventarisAction({
+        itemId: returnTarget.id,
+        jumlahKembali: qty,
+      });
+      if (!res.ok) {
+        showToast("Gagal Mencatat Pengembalian", "error", res.error);
+        return;
+      }
+      setData((prev) => ({
+        ...prev,
+        items: prev.items.map((x) => (x.id === returnTarget.id ? res.data : x)),
+      }));
+      showToast("Pengembalian Dicatat", "success", res.message);
+      setReturnTarget(null);
+      setJumlahKembali("1");
+    } finally {
+      setSavingReturn(false);
+    }
+  }
+
+  async function handleAdjustStokSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!stokTarget) return;
+    const qty = Number.parseInt(jumlahStokUbah, 10);
+    if (!Number.isFinite(qty) || qty < 1) {
+      showToast("Jumlah Tidak Valid", "error", "Masukkan angka minimal 1 unit.");
+      return;
+    }
+
+    setSavingStok(true);
+    try {
+      const res = await sesuaikanStokInventarisAction({
+        itemId: stokTarget.id,
+        mode: stokMode,
+        jumlah: qty,
+      });
+      if (!res.ok) {
+        showToast("Gagal Mengubah Stok", "error", res.error);
+        return;
+      }
+      setData((prev) => ({
+        ...prev,
+        items: prev.items.map((x) => (x.id === stokTarget.id ? res.data : x)),
+      }));
+      showToast("Stok Diperbarui", "success", res.message);
+      setStokTarget(null);
+      setJumlahStokUbah("1");
+    } finally {
+      setSavingStok(false);
+    }
   }
 
   async function confirmDeleteItem() {
@@ -421,17 +482,39 @@ export function UmkmInventarisModule({
                     </button>
                   )}
 
-                  {!isUmkm &&
-                    isPengurusInventaris &&
-                    item.stokTersedia < item.stokTotal && (
+                  {!isUmkm && isPengurusInventaris && (
+                    <div className="flex w-full gap-2">
+                      {item.stokTersedia < item.stokTotal && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const sedangDipinjam = Math.max(
+                              1,
+                              item.stokTotal - item.stokTersedia
+                            );
+                            setReturnTarget(item);
+                            setJumlahKembali(String(sedangDipinjam));
+                          }}
+                          className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-emerald-500/25 bg-white/5 px-2.5 text-[11px] font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                          Catat Kembali
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => handleReturnOne(item)}
-                        className="min-h-[38px] w-full rounded-lg border border-emerald-500/20 bg-white/5 px-3 text-[11px] font-semibold text-slate-200 hover:bg-white/10 cursor-pointer"
+                        onClick={() => {
+                          setStokTarget(item);
+                          setStokMode("TAMBAH");
+                          setJumlahStokUbah("1");
+                        }}
+                        className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-500/10 px-2.5 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/20 cursor-pointer"
                       >
-                        + Catat Kembali 1 Unit
+                        <Boxes className="h-3.5 w-3.5" aria-hidden="true" />
+                        Kelola Stok
                       </button>
-                    )}
+                    </div>
+                  )}
                 </div>
               </article>
             );
@@ -631,6 +714,200 @@ export function UmkmInventarisModule({
                 className="min-h-[44px] w-full rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 cursor-pointer"
               >
                 {savingPinjam ? "Memproses..." : "Konfirmasi Pinjam Aset"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Catat Pengembalian Manual */}
+      {returnTarget && (
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-emerald-500/25 bg-[#0c1d16] p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="font-heading text-lg font-bold text-slate-50">
+                Catat Pengembalian Unit
+              </h3>
+              <button
+                type="button"
+                onClick={() => setReturnTarget(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-emerald-300">
+              {returnTarget.namaItem} • Sedang dipinjam:{" "}
+              {Math.max(0, returnTarget.stokTotal - returnTarget.stokTersedia)} dari{" "}
+              {returnTarget.stokTotal} unit
+            </p>
+
+            <form onSubmit={handleReturnSubmit} className="mt-4 space-y-3.5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-slate-300">
+                    Jumlah Unit Dikembalikan
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setJumlahKembali(
+                        String(
+                          Math.max(
+                            1,
+                            returnTarget.stokTotal - returnTarget.stokTersedia
+                          )
+                        )
+                      )
+                    }
+                    className="text-[11px] font-semibold text-emerald-300 hover:underline cursor-pointer"
+                  >
+                    Isi Semua (
+                    {Math.max(0, returnTarget.stokTotal - returnTarget.stokTersedia)}{" "}
+                    unit)
+                  </button>
+                </div>
+                <input
+                  type="number"
+                  min={1}
+                  max={Math.max(
+                    1,
+                    returnTarget.stokTotal - returnTarget.stokTersedia
+                  )}
+                  required
+                  value={jumlahKembali}
+                  onChange={(e) => setJumlahKembali(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2.5 text-sm tabular-nums text-slate-100 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingReturn}
+                className="min-h-[44px] w-full rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 disabled:opacity-50 cursor-pointer"
+              >
+                {savingReturn ? "Menyimpan..." : "Simpan Pengembalian"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Kelola Stok (+Tambah / -Kurangi Rusak) */}
+      {stokTarget && (
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-emerald-500/25 bg-[#0c1d16] p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="font-heading text-lg font-bold text-slate-50">
+                Kelola Stok Inventaris RT
+              </h3>
+              <button
+                type="button"
+                onClick={() => setStokTarget(null)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-slate-300">
+              {stokTarget.namaItem} • Saat ini tersedia{" "}
+              <span className="font-bold text-emerald-300">
+                {stokTarget.stokTersedia}/{stokTarget.stokTotal}
+              </span>{" "}
+              unit
+            </p>
+
+            <form onSubmit={handleAdjustStokSubmit} className="mt-4 space-y-4">
+              <div className="grid grid-cols-2 gap-2 rounded-xl border border-emerald-500/20 bg-[#07110d] p-1">
+                <button
+                  type="button"
+                  onClick={() => setStokMode("TAMBAH")}
+                  className={`min-h-[40px] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    stokMode === "TAMBAH"
+                      ? "bg-emerald-500 text-slate-950"
+                      : "text-slate-300 hover:bg-white/5"
+                  }`}
+                >
+                  + Tambah Stok Baru
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStokMode("KURANGI")}
+                  className={`min-h-[40px] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    stokMode === "KURANGI"
+                      ? "bg-rose-500 text-white"
+                      : "text-slate-300 hover:bg-white/5"
+                  }`}
+                >
+                  − Kurangi Rusak/Hilang
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300">
+                  {stokMode === "TAMBAH"
+                    ? "Jumlah Unit Baru Ditambahkan"
+                    : "Jumlah Unit Rusak/Hilang Dikurangi"}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={stokMode === "KURANGI" ? Math.max(1, stokTarget.stokTersedia) : 10000}
+                  required
+                  value={jumlahStokUbah}
+                  onChange={(e) => setJumlahStokUbah(e.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2.5 text-sm tabular-nums text-slate-100 focus:border-emerald-400 focus:outline-none"
+                />
+                {stokMode === "KURANGI" && (
+                  <p className="mt-1 text-[11px] text-amber-300">
+                    Maksimal pengurangan sesuai stok di gudang ({stokTarget.stokTersedia} unit).
+                  </p>
+                )}
+              </div>
+
+              {(() => {
+                const delta = Number.parseInt(jumlahStokUbah || "0", 10);
+                const validDelta = Number.isFinite(delta) && delta > 0 ? delta : 0;
+                const nextTotal =
+                  stokMode === "TAMBAH"
+                    ? stokTarget.stokTotal + validDelta
+                    : Math.max(0, stokTarget.stokTotal - validDelta);
+                const nextAvail =
+                  stokMode === "TAMBAH"
+                    ? stokTarget.stokTersedia + validDelta
+                    : Math.max(0, stokTarget.stokTersedia - validDelta);
+                return (
+                  <div className="rounded-xl border border-emerald-500/20 bg-[#07110d] p-3 text-xs text-slate-300">
+                    Pratinjau setelah simpan:{" "}
+                    <span className="font-mono font-bold text-emerald-300">
+                      Tersedia {nextAvail}/{nextTotal} unit
+                    </span>
+                  </div>
+                );
+              })()}
+
+              <button
+                type="submit"
+                disabled={savingStok}
+                className={`min-h-[44px] w-full rounded-lg px-4 py-2.5 text-sm font-bold disabled:opacity-50 cursor-pointer ${
+                  stokMode === "TAMBAH"
+                    ? "bg-emerald-500 text-slate-950 hover:bg-emerald-400"
+                    : "bg-rose-600 text-white hover:bg-rose-500"
+                }`}
+              >
+                {savingStok
+                  ? "Menyimpan..."
+                  : stokMode === "TAMBAH"
+                    ? "Simpan Tambahan Stok"
+                    : "Kurangi Stok Rusak"}
               </button>
             </form>
           </div>

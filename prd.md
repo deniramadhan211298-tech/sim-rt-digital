@@ -112,9 +112,9 @@ Seluruh model menggunakan PostgreSQL (Neon) dengan non-destructive migration (`p
   - Penomoran unik harian sekuensial di dalam transaksi DB (`SRT-`, `ADU-`, `KAS-` berbasis `MAX + 1`).
   - Pengeluaran skala besar (`>= Rp 1.000.000`) oleh Bendahara otomatis berstatus `BELUM` dan hanya dapat disetujui oleh `KETUA_RT`.
   - Hanya role `KETUA_RT` yang dapat mengubah identitas lingkungan (`namaRtRw`, `namaKampungKelurahan`, `alamatSekretariat`, `namaKetuaRt`, `namaBendahara`), teks stempel, dan logo custom RT (`PengaturanLingkungan`).
-  - Hanya role `KETUA_RT` dan `SEKRETARIS` yang dapat menghapus item UMKM maupun Inventaris RT/RW (`deleteUmkmInventarisAction`).
+  - Hanya role `KETUA_RT` dan `SEKRETARIS` yang dapat menghapus item UMKM/Inventaris RT (`deleteUmkmInventarisAction`), mencatat pengembalian unit secara manual (`kembalikanInventarisAction`), serta menambah/mengurangi stok total aset inventaris (`sesuaikanStokInventarisAction`).
   - Seluruh waktu ditampilkan dalam `Asia/Jakarta` (WIB).
   - Navbar desktop menggunakan tata letak 2 baris lega (brand + profil `shrink-0 whitespace-nowrap` di atas, tab menu di bawah) agar nama/badge tidak terlipat di laptop; input bulan (`type="month"`) dibungkus `overflow-hidden min-w-0 appearance-none` agar sejajar di iOS Safari.
   - Dokumen cetak Surat Pengantar (`TERBIT`) & Laporan Kas Bulanan menampilkan logo custom RT (bila ada), identitas lingkungan dinamis, dan Stempel Resmi SVG (`RtStampSvg.tsx`) + keterangan Tanda Tangan Elektronik (TTE) bersama QR Code verifikasi (`/verify/[hash]`).
 - **Log Pembaruan Resmi:**
-  - *Revisi Hapus UMKM & Inventaris:* Penambahan fitur hapus item UMKM & Inventaris RT (`deleteUmkmInventarisAction`, tombol `Trash2` + `ConfirmModal`) khusus role `KETUA_RT` & `SEKRETARIS`, serta penyelarasan pesan WhatsApp UMKM/Inventaris mengikuti `pengaturan.namaRtRw`.
+  - *Revisi Pengembalian & Kelola Stok Inventaris:* Penggantian tombol `+ Catat Kembali 1 Unit` menjadi modal input jumlah pengembalian manual (`Catat Kembali`) dan penambahan modal `Kelola Stok` (`+ Tambah Stok Baru` & `− Kurangi Rusak/Hilang`) khusus `KETUA_RT` & `SEKRETARIS`.
