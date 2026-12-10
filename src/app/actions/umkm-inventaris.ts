@@ -184,3 +184,49 @@ export async function kembalikanInventarisAction(
     };
   }
 }
+
+const deleteItemSchema = z.object({
+  itemId: z.string().min(1, "ID item tidak valid."),
+});
+
+export async function deleteUmkmInventarisAction(
+  input: unknown
+): Promise<ActionResult<{ id: string }>> {
+  try {
+    await requireVerifiedUser(["KETUA_RT", "SEKRETARIS"]);
+    const parsed = deleteItemSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message ?? "ID item tidak valid.",
+      };
+    }
+
+    const existing = await prisma.umkmInventaris.findUnique({
+      where: { id: parsed.data.itemId },
+      select: { id: true, namaItem: true, tipeData: true },
+    });
+
+    if (!existing) {
+      return { ok: false, error: "Data UMKM atau Inventaris tidak ditemukan." };
+    }
+
+    await prisma.umkmInventaris.delete({
+      where: { id: existing.id },
+    });
+
+    revalidatePath("/");
+
+    return {
+      ok: true,
+      message: `${existing.tipeData === "UMKM" ? "UMKM" : "Inventaris"} "${existing.namaItem}" berhasil dihapus.`,
+      data: { id: existing.id },
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err instanceof Error ? err.message : "Gagal menghapus data UMKM/Inventaris.",
+    };
+  }
+}

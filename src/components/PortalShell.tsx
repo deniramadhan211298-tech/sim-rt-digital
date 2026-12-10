@@ -349,6 +349,7 @@ export function PortalShell({
             key={`umkm-${currentUser?.id ?? "guest"}-${initialUmkmInventaris.total}`}
             currentUser={currentUser}
             initialData={initialUmkmInventaris}
+            pengaturan={pengaturan}
             onOpenAuth={() => setAuthOpen(true)}
           />
         )}

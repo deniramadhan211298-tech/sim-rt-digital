@@ -8,31 +8,40 @@ import {
   RefreshCw,
   Search,
   Store,
+  Trash2,
   Wrench,
   X,
 } from "lucide-react";
 import {
   createUmkmInventarisAction,
+  deleteUmkmInventarisAction,
   fetchUmkmInventarisAction,
   kembalikanInventarisAction,
   pinjamInventarisAction,
 } from "@/app/actions/umkm-inventaris";
 import { formatWhatsAppUrl } from "@/lib/format";
 import type { SessionUser } from "@/lib/auth";
-import type { PaginatedResult, UmkmInventarisDTO } from "@/types/sim";
+import type {
+  PaginatedResult,
+  PengaturanLingkunganDTO,
+  UmkmInventarisDTO,
+} from "@/types/sim";
 import type { TipeUmkmInventaris } from "@/generated/prisma/enums";
 import { useToast } from "@/components/ui/ToastProvider";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { SkeletonList } from "@/components/ui/Skeleton";
 
 interface UmkmInventarisModuleProps {
   currentUser: SessionUser | null;
   initialData: PaginatedResult<UmkmInventarisDTO>;
+  pengaturan: PengaturanLingkunganDTO;
   onOpenAuth: () => void;
 }
 
 export function UmkmInventarisModule({
   currentUser,
   initialData,
+  pengaturan,
   onOpenAuth,
 }: UmkmInventarisModuleProps) {
   const { showToast } = useToast();
@@ -57,6 +66,10 @@ export function UmkmInventarisModule({
   const [jumlahPinjam, setJumlahPinjam] = useState("1");
   const [keperluanPinjam, setKeperluanPinjam] = useState("");
   const [savingPinjam, setSavingPinjam] = useState(false);
+
+  // Modal Hapus (Ketua RT & Sekretaris)
+  const [deleteTarget, setDeleteTarget] = useState<UmkmInventarisDTO | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const isPengurusInventaris =
     currentUser?.role === "SEKRETARIS" || currentUser?.role === "KETUA_RT";
@@ -177,6 +190,27 @@ export function UmkmInventarisModule({
       items: prev.items.map((x) => (x.id === item.id ? res.data : x)),
     }));
     showToast("Pengembalian Dicatat", "success", res.message);
+  }
+
+  async function confirmDeleteItem() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await deleteUmkmInventarisAction({ itemId: deleteTarget.id });
+      if (!res.ok) {
+        showToast("Gagal Menghapus Item", "error", res.error);
+        return;
+      }
+      setData((prev) => ({
+        ...prev,
+        total: Math.max(0, prev.total - 1),
+        items: prev.items.filter((x) => x.id !== deleteTarget.id),
+      }));
+      showToast("Data Dihapus", "success", res.message);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -309,17 +343,31 @@ export function UmkmInventarisModule({
                       {isUmkm ? "UMKM Warga" : "Inventaris RT"}
                     </span>
 
-                    {!isUmkm && (
-                      <span
-                        className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
-                          item.stokTersedia > 0
-                            ? "bg-emerald-500/15 text-emerald-300"
-                            : "bg-rose-500/15 text-rose-300"
-                        }`}
-                      >
-                        Tersedia: {item.stokTersedia}/{item.stokTotal}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      {!isUmkm && (
+                        <span
+                          className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+                            item.stokTersedia > 0
+                              ? "bg-emerald-500/15 text-emerald-300"
+                              : "bg-rose-500/15 text-rose-300"
+                          }`}
+                        >
+                          Tersedia: {item.stokTersedia}/{item.stokTotal}
+                        </span>
+                      )}
+
+                      {isPengurusInventaris && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(item)}
+                          aria-label={`Hapus ${item.namaItem}`}
+                          title="Hapus dari katalog"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-rose-500/25 bg-rose-500/10 text-rose-300 transition-colors hover:bg-rose-500/20 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <h3 className="mt-3 font-heading text-base font-bold text-slate-50">
@@ -337,7 +385,7 @@ export function UmkmInventarisModule({
                   <a
                     href={formatWhatsAppUrl(
                       item.kontakWa,
-                      `Halo, saya warga RT 03/RW 08 ingin bertanya terkait ${item.namaItem}.`
+                      `Halo, saya warga ${pengaturan.namaRtRw} ingin bertanya terkait ${item.namaItem}.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -588,6 +636,17 @@ export function UmkmInventarisModule({
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title={`Hapus ${deleteTarget?.tipeData === "UMKM" ? "UMKM" : "Inventaris"} Ini?`}
+        message={`Anda yakin ingin menghapus "${deleteTarget?.namaItem ?? ""}" dari daftar katalog lingkungan? Tindakan ini tidak dapat dibatalkan.`}
+        confirmLabel="Ya, Hapus Permanen"
+        variant="danger"
+        loading={deleting}
+        onConfirm={confirmDeleteItem}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }
