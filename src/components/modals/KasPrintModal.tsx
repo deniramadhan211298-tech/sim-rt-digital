@@ -269,6 +269,9 @@ export function KasPrintModal({
               <div className="my-2 flex flex-col items-center">
                 <div className="flex h-20 items-center justify-center">
                   <BendaharaSealSvg
+                    topText={pengaturan.stempelBendaharaAtas}
+                    middleText={pengaturan.stempelBendaharaTengah}
+                    bottomText={pengaturan.stempelBendaharaBawah}
                     namaRtRw={pengaturan.namaRtRw}
                     className="-rotate-3"
                   />

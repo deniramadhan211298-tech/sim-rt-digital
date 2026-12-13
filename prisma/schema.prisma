@@ -175,14 +175,17 @@ model PengumumanRonda {
 }
 
 model PengaturanLingkungan {
-  id                   String   @id @default("default")
-  namaRtRw             String   @default("RT 03 / RW 08")
-  namaKampungKelurahan String   @default("Kelurahan Sukamaju")
-  alamatSekretariat    String   @default("Balai Warga Blok A1 No. 01")
-  namaKetuaRt          String   @default("H. Ahmad Fauzi")
-  namaBendahara        String   @default("Siti Rahmawati, S.E.")
-  logoDataUrl          String?  @db.Text
-  stempelAtas          String   @default("PENGURUS RT 03 • RW 08")
-  stempelBawah         String   @default("KELURAHAN SUKAMAJU")
-  updatedAt            DateTime @updatedAt
+  id                     String   @id @default("default")
+  namaRtRw               String   @default("RT 03 / RW 08")
+  namaKampungKelurahan   String   @default("Kelurahan Sukamaju")
+  alamatSekretariat      String   @default("Balai Warga Blok A1 No. 01")
+  namaKetuaRt            String   @default("H. Ahmad Fauzi")
+  namaBendahara          String   @default("Siti Rahmawati, S.E.")
+  logoDataUrl            String?  @db.Text
+  stempelAtas            String   @default("PENGURUS RT 03 • RW 08")
+  stempelBawah           String   @default("KELURAHAN SUKAMAJU")
+  stempelBendaharaAtas   String   @default("BENDAHARA • RT 03 / RW 08")
+  stempelBendaharaTengah String   @default("SAH • TTE KAS")
+  stempelBendaharaBawah  String   @default("TERVERIFIKASI SISTEM")
+  updatedAt              DateTime @updatedAt
 }

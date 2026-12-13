@@ -159,6 +159,9 @@ export interface PengaturanLingkunganDTO {
   logoDataUrl: string | null;
   stempelAtas: string;
   stempelBawah: string;
+  stempelBendaharaAtas: string;
+  stempelBendaharaTengah: string;
+  stempelBendaharaBawah: string;
   updatedAtLabel: string;
 }
 
@@ -172,5 +175,8 @@ export const DEFAULT_PENGATURAN_LINGKUNGAN: PengaturanLingkunganDTO = {
   logoDataUrl: null,
   stempelAtas: "PENGURUS RT 03 • RW 08",
   stempelBawah: "KELURAHAN SUKAMAJU",
+  stempelBendaharaAtas: "BENDAHARA • RT 03 / RW 08",
+  stempelBendaharaTengah: "SAH • TTE KAS",
+  stempelBendaharaBawah: "TERVERIFIKASI SISTEM",
   updatedAtLabel: "-",
 };

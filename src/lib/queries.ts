@@ -653,6 +653,9 @@ export async function getPengaturanLingkungan(): Promise<PengaturanLingkunganDTO
       logoDataUrl: row.logoDataUrl,
       stempelAtas: row.stempelAtas,
       stempelBawah: row.stempelBawah,
+      stempelBendaharaAtas: row.stempelBendaharaAtas,
+      stempelBendaharaTengah: row.stempelBendaharaTengah,
+      stempelBendaharaBawah: row.stempelBendaharaBawah,
       updatedAtLabel: formatWibDateTime(row.updatedAt),
     };
   } catch {

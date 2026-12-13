@@ -5,6 +5,7 @@ import { ImagePlus, RotateCcw, Settings2, ShieldCheck, X } from "lucide-react";
 import { updatePengaturanAction } from "@/app/actions/pengaturan";
 import type { PengaturanLingkunganDTO } from "@/types/sim";
 import { useToast } from "@/components/ui/ToastProvider";
+import { BendaharaSealSvg } from "@/components/ui/BendaharaSealSvg";
 import { RtStampSvg } from "@/components/ui/RtStampSvg";
 
 interface PengaturanRtModalProps {
@@ -75,6 +76,15 @@ export function PengaturanRtModal({
   );
   const [stempelAtas, setStempelAtas] = useState(pengaturan.stempelAtas);
   const [stempelBawah, setStempelBawah] = useState(pengaturan.stempelBawah);
+  const [stempelBendaharaAtas, setStempelBendaharaAtas] = useState(
+    pengaturan.stempelBendaharaAtas
+  );
+  const [stempelBendaharaTengah, setStempelBendaharaTengah] = useState(
+    pengaturan.stempelBendaharaTengah
+  );
+  const [stempelBendaharaBawah, setStempelBendaharaBawah] = useState(
+    pengaturan.stempelBendaharaBawah
+  );
 
   if (!open) return null;
 
@@ -97,6 +107,7 @@ export function PengaturanRtModal({
   function handleSyncStampText() {
     setStempelAtas(`PENGURUS ${namaRtRw.toUpperCase()}`);
     setStempelBawah(namaKampungKelurahan.toUpperCase());
+    setStempelBendaharaAtas(`BENDAHARA • ${namaRtRw.toUpperCase()}`);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -112,6 +123,9 @@ export function PengaturanRtModal({
         logoDataUrl,
         stempelAtas,
         stempelBawah,
+        stempelBendaharaAtas,
+        stempelBendaharaTengah,
+        stempelBendaharaBawah,
       });
 
       if (!res.ok) {
@@ -342,6 +356,66 @@ export function PengaturanRtModal({
                   onChange={(e) => setStempelBawah(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#0b1913] px-3 py-2 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
                 />
+              </div>
+            </div>
+
+            {/* Kustomisasi Teks Stempel Bendahara */}
+            <div className="mt-3 border-t border-emerald-500/15 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold text-slate-200">
+                  Kustomisasi Teks Stempel Bendahara (Laporan Kas)
+                </p>
+                <div className="rounded-md bg-white px-2 py-1">
+                  <BendaharaSealSvg
+                    topText={stempelBendaharaAtas}
+                    middleText={stempelBendaharaTengah}
+                    bottomText={stempelBendaharaBawah}
+                    namaRtRw={namaRtRw}
+                    className="h-10"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300">
+                    Baris Atas
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={45}
+                    value={stempelBendaharaAtas}
+                    onChange={(e) => setStempelBendaharaAtas(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#0b1913] px-2.5 py-2 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300">
+                    Baris Tengah
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={30}
+                    value={stempelBendaharaTengah}
+                    onChange={(e) => setStempelBendaharaTengah(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#0b1913] px-2.5 py-2 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-300">
+                    Baris Bawah
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={45}
+                    value={stempelBendaharaBawah}
+                    onChange={(e) => setStempelBendaharaBawah(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#0b1913] px-2.5 py-2 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
           </div>

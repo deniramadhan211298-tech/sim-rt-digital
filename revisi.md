@@ -1,3 +1,3 @@
 # Rencana Revisi (Kosong — Sudah Diterapkan)
 
-Semua rencana revisi Segel TTE Vektor Bendahara pada Laporan Kas Bulanan telah diterapkan dan disinkronkan ke `prd.md`.
+Semua rencana revisi kustomisasi tulisan Stempel Bendahara (`BENDAHARA` & `KETUA_RT`) dan perbaikan pemotongan teks pada `BendaharaSealSvg.tsx` telah diterapkan serta disinkronkan ke `prd.md`.

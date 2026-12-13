@@ -3,10 +3,45 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireVerifiedUser } from "@/lib/auth";
-import { updatePengaturanSchema } from "@/lib/validators";
+import {
+  updatePengaturanSchema,
+  updateStempelBendaharaSchema,
+} from "@/lib/validators";
 import { formatWibDateTime } from "@/lib/format";
 import type { ActionResult } from "@/app/actions/auth";
 import type { PengaturanLingkunganDTO } from "@/types/sim";
+
+function serializePengaturan(row: {
+  id: string;
+  namaRtRw: string;
+  namaKampungKelurahan: string;
+  alamatSekretariat: string;
+  namaKetuaRt: string;
+  namaBendahara: string;
+  logoDataUrl: string | null;
+  stempelAtas: string;
+  stempelBawah: string;
+  stempelBendaharaAtas: string;
+  stempelBendaharaTengah: string;
+  stempelBendaharaBawah: string;
+  updatedAt: Date;
+}): PengaturanLingkunganDTO {
+  return {
+    id: row.id,
+    namaRtRw: row.namaRtRw,
+    namaKampungKelurahan: row.namaKampungKelurahan,
+    alamatSekretariat: row.alamatSekretariat,
+    namaKetuaRt: row.namaKetuaRt,
+    namaBendahara: row.namaBendahara,
+    logoDataUrl: row.logoDataUrl,
+    stempelAtas: row.stempelAtas,
+    stempelBawah: row.stempelBawah,
+    stempelBendaharaAtas: row.stempelBendaharaAtas,
+    stempelBendaharaTengah: row.stempelBendaharaTengah,
+    stempelBendaharaBawah: row.stempelBendaharaBawah,
+    updatedAtLabel: formatWibDateTime(row.updatedAt),
+  };
+}
 
 export async function updatePengaturanAction(
   input: unknown
@@ -32,6 +67,15 @@ export async function updatePengaturanAction(
         logoDataUrl: parsed.data.logoDataUrl ?? null,
         stempelAtas: parsed.data.stempelAtas,
         stempelBawah: parsed.data.stempelBawah,
+        ...(parsed.data.stempelBendaharaAtas
+          ? { stempelBendaharaAtas: parsed.data.stempelBendaharaAtas }
+          : {}),
+        ...(parsed.data.stempelBendaharaTengah
+          ? { stempelBendaharaTengah: parsed.data.stempelBendaharaTengah }
+          : {}),
+        ...(parsed.data.stempelBendaharaBawah
+          ? { stempelBendaharaBawah: parsed.data.stempelBendaharaBawah }
+          : {}),
       },
       create: {
         id: "default",
@@ -43,6 +87,13 @@ export async function updatePengaturanAction(
         logoDataUrl: parsed.data.logoDataUrl ?? null,
         stempelAtas: parsed.data.stempelAtas,
         stempelBawah: parsed.data.stempelBawah,
+        stempelBendaharaAtas:
+          parsed.data.stempelBendaharaAtas ??
+          `BENDAHARA • ${parsed.data.namaRtRw}`,
+        stempelBendaharaTengah:
+          parsed.data.stempelBendaharaTengah ?? "SAH • TTE KAS",
+        stempelBendaharaBawah:
+          parsed.data.stempelBendaharaBawah ?? "TERVERIFIKASI SISTEM",
       },
     });
 
@@ -50,25 +101,61 @@ export async function updatePengaturanAction(
 
     return {
       ok: true,
-      message: "Identitas lingkungan, logo, dan stempel RT berhasil diperbarui.",
-      data: {
-        id: updated.id,
-        namaRtRw: updated.namaRtRw,
-        namaKampungKelurahan: updated.namaKampungKelurahan,
-        alamatSekretariat: updated.alamatSekretariat,
-        namaKetuaRt: updated.namaKetuaRt,
-        namaBendahara: updated.namaBendahara,
-        logoDataUrl: updated.logoDataUrl,
-        stempelAtas: updated.stempelAtas,
-        stempelBawah: updated.stempelBawah,
-        updatedAtLabel: formatWibDateTime(updated.updatedAt),
-      },
+      message: "Identitas lingkungan, logo, dan stempel berhasil diperbarui.",
+      data: serializePengaturan(updated),
     };
   } catch (err) {
     return {
       ok: false,
       error:
         err instanceof Error ? err.message : "Gagal menyimpan pengaturan lingkungan.",
+    };
+  }
+}
+
+export async function updateStempelBendaharaAction(
+  input: unknown
+): Promise<ActionResult<PengaturanLingkunganDTO>> {
+  try {
+    await requireVerifiedUser(["BENDAHARA", "KETUA_RT"]);
+    const parsed = updateStempelBendaharaSchema.safeParse(input);
+    if (!parsed.success) {
+      return {
+        ok: false,
+        error:
+          parsed.error.issues[0]?.message ?? "Data stempel Bendahara tidak valid.",
+      };
+    }
+
+    const updated = await prisma.pengaturanLingkungan.upsert({
+      where: { id: "default" },
+      update: {
+        stempelBendaharaAtas: parsed.data.stempelBendaharaAtas,
+        stempelBendaharaTengah: parsed.data.stempelBendaharaTengah,
+        stempelBendaharaBawah: parsed.data.stempelBendaharaBawah,
+      },
+      create: {
+        id: "default",
+        stempelBendaharaAtas: parsed.data.stempelBendaharaAtas,
+        stempelBendaharaTengah: parsed.data.stempelBendaharaTengah,
+        stempelBendaharaBawah: parsed.data.stempelBendaharaBawah,
+      },
+    });
+
+    revalidatePath("/");
+
+    return {
+      ok: true,
+      message: "Tulisan stempel TTE Bendahara berhasil diperbarui.",
+      data: serializePengaturan(updated),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error:
+        err instanceof Error
+          ? err.message
+          : "Gagal menyimpan stempel Bendahara.",
     };
   }
 }

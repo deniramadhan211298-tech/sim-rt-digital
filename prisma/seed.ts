@@ -524,6 +524,9 @@ async function main() {
       logoDataUrl: null,
       stempelAtas: "PENGURUS RT 03 • RW 08",
       stempelBawah: "KELURAHAN SUKAMAJU",
+      stempelBendaharaAtas: "BENDAHARA • RT 03 / RW 08",
+      stempelBendaharaTengah: "SAH • TTE KAS",
+      stempelBendaharaBawah: "TERVERIFIKASI SISTEM",
     },
   });
 

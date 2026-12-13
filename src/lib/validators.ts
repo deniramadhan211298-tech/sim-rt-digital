@@ -226,4 +226,40 @@ export const updatePengaturanSchema = z.object({
     .trim()
     .min(2, "Teks stempel bawah minimal 2 karakter.")
     .max(45, "Teks stempel bawah maksimal 45 karakter."),
+  stempelBendaharaAtas: z
+    .string()
+    .trim()
+    .min(2, "Teks stempel Bendahara atas minimal 2 karakter.")
+    .max(45, "Teks stempel Bendahara atas maksimal 45 karakter.")
+    .optional(),
+  stempelBendaharaTengah: z
+    .string()
+    .trim()
+    .min(2, "Teks stempel Bendahara tengah minimal 2 karakter.")
+    .max(30, "Teks stempel Bendahara tengah maksimal 30 karakter.")
+    .optional(),
+  stempelBendaharaBawah: z
+    .string()
+    .trim()
+    .min(2, "Teks stempel Bendahara bawah minimal 2 karakter.")
+    .max(45, "Teks stempel Bendahara bawah maksimal 45 karakter.")
+    .optional(),
+});
+
+export const updateStempelBendaharaSchema = z.object({
+  stempelBendaharaAtas: z
+    .string()
+    .trim()
+    .min(2, "Teks atas minimal 2 karakter.")
+    .max(45, "Teks atas maksimal 45 karakter."),
+  stempelBendaharaTengah: z
+    .string()
+    .trim()
+    .min(2, "Teks tengah minimal 2 karakter.")
+    .max(30, "Teks tengah maksimal 30 karakter."),
+  stempelBendaharaBawah: z
+    .string()
+    .trim()
+    .min(2, "Teks bawah minimal 2 karakter.")
+    .max(45, "Teks bawah maksimal 45 karakter."),
 });

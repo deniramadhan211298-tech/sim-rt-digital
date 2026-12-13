@@ -12,6 +12,7 @@ import {
   Menu,
   Settings2,
   ShieldCheck,
+  Stamp,
   Store,
   UserCheck,
   Vote,
@@ -35,6 +36,7 @@ import type {
 } from "@/types/sim";
 import { useToast } from "@/components/ui/ToastProvider";
 import { AuthModal } from "@/components/modals/AuthModal";
+import { PengaturanBendaharaModal } from "@/components/modals/PengaturanBendaharaModal";
 import { PengaturanRtModal } from "@/components/modals/PengaturanRtModal";
 import {
   OverviewModule,
@@ -106,9 +108,11 @@ export function PortalShell({
     useState<PengaturanLingkunganDTO>(initialPengaturan);
   const [authOpen, setAuthOpen] = useState(false);
   const [pengaturanOpen, setPengaturanOpen] = useState(false);
+  const [stempelBendaharaOpen, setStempelBendaharaOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   const isKetuaRt = currentUser?.role === "KETUA_RT";
+  const isBendahara = currentUser?.role === "BENDAHARA";
 
   const isAdminWarga =
     currentUser?.role === "KETUA_RT" || currentUser?.role === "SEKRETARIS";
@@ -238,6 +242,17 @@ export function PortalShell({
                     >
                       <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Pengaturan RT</span>
+                    </button>
+                  )}
+                  {isBendahara && (
+                    <button
+                      type="button"
+                      onClick={() => setStempelBendaharaOpen(true)}
+                      title="Kustomisasi Stempel TTE Bendahara"
+                      className="hidden sm:inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-400/35 bg-amber-500/15 px-2.5 text-[11px] font-bold text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                    >
+                      <Stamp className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Stempel Bendahara</span>
                     </button>
                   )}
                   <button
@@ -469,6 +484,20 @@ export function PortalShell({
                 </button>
               )}
 
+              {isBendahara && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    setStempelBendaharaOpen(true);
+                  }}
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/15 px-4 text-xs font-bold text-amber-300 cursor-pointer"
+                >
+                  <Stamp className="h-4 w-4" aria-hidden="true" />
+                  Kustomisasi Stempel TTE Bendahara
+                </button>
+              )}
+
               {currentUser ? (
                 <div className="flex items-center justify-between gap-3">
                   <div>
@@ -528,6 +557,19 @@ export function PortalShell({
           open={pengaturanOpen}
           pengaturan={pengaturan}
           onClose={() => setPengaturanOpen(false)}
+          onSaved={(updated) => {
+            setPengaturan(updated);
+            router.refresh();
+          }}
+        />
+      )}
+
+      {isBendahara && (
+        <PengaturanBendaharaModal
+          key={`stempel-bendahara-${pengaturan.updatedAtLabel}`}
+          open={stempelBendaharaOpen}
+          pengaturan={pengaturan}
+          onClose={() => setStempelBendaharaOpen(false)}
           onSaved={(updated) => {
             setPengaturan(updated);
             router.refresh();
