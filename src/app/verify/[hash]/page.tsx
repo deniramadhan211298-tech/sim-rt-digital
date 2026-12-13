@@ -131,7 +131,9 @@ async function VerifyContent({ params }: { params: Promise<{ hash: string }> }) 
         <div className="rounded-xl border border-emerald-500/15 bg-[#0b1913] p-3.5 sm:col-span-2">
           <dt className="text-xs text-slate-400">Penandatangan Digital</dt>
           <dd className="mt-1 font-semibold text-emerald-300">
-            {surat.disetujuiOleh ?? "Belum ditandatangani Ketua RT"}
+            {surat.disetujuiOleh
+              ? surat.disetujuiOleh.replace(/\s*\(Ketua.*?\)\s*$/i, "").trim()
+              : "Belum ditandatangani Ketua RT"}
           </dd>
         </div>
       </dl>

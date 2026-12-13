@@ -206,9 +206,9 @@ export function SuratPrintModal({
               </div>
             </div>
 
-            <div className="min-w-[220px] text-center text-sm text-slate-900">
-              <p>
-                {pengaturan.namaKampungKelurahan}, {surat.tanggalPengajuanShort}
+            <div className="min-w-[230px] text-center text-sm text-slate-900">
+              <p className="whitespace-nowrap">
+                {pengaturan.tempatTandaTangan}, {surat.tanggalPengajuanShort}
               </p>
               <p className="font-semibold">Ketua {pengaturan.namaRtRw}</p>
 
@@ -231,7 +231,9 @@ export function SuratPrintModal({
               )}
 
               <p className="mt-1 font-bold underline underline-offset-4">
-                {surat.disetujuiOleh ?? pengaturan.namaKetuaRt}
+                {surat.disetujuiOleh
+                  ? surat.disetujuiOleh.replace(/\s*\(Ketua.*?\)\s*$/i, "").trim()
+                  : pengaturan.namaKetuaRt}
               </p>
             </div>
           </footer>

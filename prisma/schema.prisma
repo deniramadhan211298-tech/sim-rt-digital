@@ -180,6 +180,7 @@ model PengaturanLingkungan {
   namaKampungKelurahan   String   @default("Kelurahan Sukamaju")
   namaKecamatan          String   @default("Kecamatan Sukamaju")
   namaKabupatenKota      String   @default("Kota Bandung")
+  tempatTandaTangan      String   @default("Sukamaju")
   alamatSekretariat      String   @default("Balai Warga Blok A1 No. 01")
   namaKetuaRt            String   @default("H. Ahmad Fauzi")
   namaBendahara          String   @default("Siti Rahmawati, S.E.")

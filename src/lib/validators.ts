@@ -206,6 +206,11 @@ export const updatePengaturanSchema = z.object({
     .trim()
     .min(2, "Nama Kabupaten/Kota minimal 2 karakter.")
     .max(80, "Nama Kabupaten/Kota maksimal 80 karakter."),
+  tempatTandaTangan: z
+    .string()
+    .trim()
+    .min(2, "Tempat tanggal tanda tangan minimal 2 karakter.")
+    .max(60, "Tempat tanggal tanda tangan maksimal 60 karakter."),
   alamatSekretariat: z
     .string()
     .trim()

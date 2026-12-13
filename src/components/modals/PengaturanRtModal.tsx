@@ -70,6 +70,9 @@ export function PengaturanRtModal({
   const [namaKabupatenKota, setNamaKabupatenKota] = useState(
     pengaturan.namaKabupatenKota
   );
+  const [tempatTandaTangan, setTempatTandaTangan] = useState(
+    pengaturan.tempatTandaTangan
+  );
   const [alamatSekretariat, setAlamatSekretariat] = useState(
     pengaturan.alamatSekretariat
   );
@@ -114,6 +117,13 @@ export function PengaturanRtModal({
     setStempelBendaharaAtas(`BENDAHARA • ${namaRtRw.toUpperCase()}`);
   }
 
+  function handleSyncTempatFromKecamatan() {
+    const cleaned = namaKecamatan.replace(/^kecamatan\s+/i, "").trim();
+    if (cleaned) {
+      setTempatTandaTangan(cleaned);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -123,6 +133,7 @@ export function PengaturanRtModal({
         namaKampungKelurahan,
         namaKecamatan,
         namaKabupatenKota,
+        tempatTandaTangan,
         alamatSekretariat,
         namaKetuaRt,
         namaBendahara,
@@ -309,19 +320,46 @@ export function PengaturanRtModal({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-300">
-              Alamat Sekretariat (Info Internal Lingkungan)
-            </label>
-            <input
-              type="text"
-              required
-              value={alamatSekretariat}
-              onChange={(e) => setAlamatSekretariat(e.target.value)}
-              placeholder="Contoh: Jl. Melati Blok C No. 10"
-              className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
-            />
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-xs font-semibold text-slate-300">
+                  Tempat / Kota Tanggal Surat
+                </label>
+                <button
+                  type="button"
+                  onClick={handleSyncTempatFromKecamatan}
+                  className="text-[11px] font-semibold text-emerald-300 hover:underline cursor-pointer"
+                >
+                  Ambil dari Kecamatan
+                </button>
+              </div>
+              <input
+                type="text"
+                required
+                value={tempatTandaTangan}
+                onChange={(e) => setTempatTandaTangan(e.target.value)}
+                placeholder="Contoh: Cibinong"
+                className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300">
+                Alamat Sekretariat (Info Internal)
+              </label>
+              <input
+                type="text"
+                required
+                value={alamatSekretariat}
+                onChange={(e) => setAlamatSekretariat(e.target.value)}
+                placeholder="Contoh: Jl. Melati Blok C No. 10"
+                className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
           </div>
+
+          <div className="hidden" />
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>

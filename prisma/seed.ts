@@ -109,7 +109,7 @@ async function main() {
       jenisSurat: "Surat Keterangan Domisili",
       keperluan: "Kelengkapan administrasi pembukaan rekening bank dan NPWP.",
       statusSurat: "TERBIT" as const,
-      disetujuiOleh: "H. Ahmad Fauzi (Ketua RT 03)",
+      disetujuiOleh: "H. Ahmad Fauzi",
       hashQr: "rt03-rw08-srt-20261201-0001-verified",
     },
     {
@@ -120,7 +120,7 @@ async function main() {
       jenisSurat: "Surat Keterangan Usaha",
       keperluan: "Pengajuan izin usaha mikro kuliner rumahan (NIB OSS).",
       statusSurat: "TERBIT" as const,
-      disetujuiOleh: "H. Ahmad Fauzi (Ketua RT 03)",
+      disetujuiOleh: "H. Ahmad Fauzi",
       hashQr: "rt03-rw08-srt-20261205-0001-verified",
     },
     {
@@ -520,6 +520,7 @@ async function main() {
       namaKampungKelurahan: "Kelurahan Sukamaju",
       namaKecamatan: "Kecamatan Sukamaju",
       namaKabupatenKota: "Kota Bandung",
+      tempatTandaTangan: "Sukamaju",
       alamatSekretariat: "Balai Warga Blok A1 No. 01",
       namaKetuaRt: "H. Ahmad Fauzi",
       namaBendahara: "Siti Rahmawati, S.E.",

@@ -155,6 +155,7 @@ export interface PengaturanLingkunganDTO {
   namaKampungKelurahan: string;
   namaKecamatan: string;
   namaKabupatenKota: string;
+  tempatTandaTangan: string;
   alamatSekretariat: string;
   namaKetuaRt: string;
   namaBendahara: string;
@@ -173,6 +174,7 @@ export const DEFAULT_PENGATURAN_LINGKUNGAN: PengaturanLingkunganDTO = {
   namaKampungKelurahan: "Kelurahan Sukamaju",
   namaKecamatan: "Kecamatan Sukamaju",
   namaKabupatenKota: "Kota Bandung",
+  tempatTandaTangan: "Sukamaju",
   alamatSekretariat: "Balai Warga Blok A1 No. 01",
   namaKetuaRt: "H. Ahmad Fauzi",
   namaBendahara: "Siti Rahmawati, S.E.",

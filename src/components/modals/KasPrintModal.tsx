@@ -265,8 +265,8 @@ export function KasPrintModal({
               </p>
             </div>
             <div className="flex flex-col items-center">
-              <p>
-                {pengaturan.namaKampungKelurahan}, {todayLabel}
+              <p className="whitespace-nowrap">
+                {pengaturan.tempatTandaTangan}, {todayLabel}
               </p>
               <p className="font-bold">Bendahara {pengaturan.namaRtRw}</p>
               <div className="my-2 flex flex-col items-center">

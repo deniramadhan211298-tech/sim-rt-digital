@@ -116,7 +116,7 @@ export async function approveSuratAction(
       where: { id: suratId },
       data: {
         statusSurat: "TERBIT",
-        disetujuiOleh: `${ketua.namaLengkap} (Ketua RT 03)`,
+        disetujuiOleh: ketua.namaLengkap,
       },
     });
 
