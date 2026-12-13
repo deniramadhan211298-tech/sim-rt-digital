@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Printer, X } from "lucide-react";
+import { BendaharaSealSvg } from "@/components/ui/BendaharaSealSvg";
 import { RtStampSvg } from "@/components/ui/RtStampSvg";
 import { formatRupiah, formatWibDate } from "@/lib/format";
 import type {
@@ -244,13 +245,15 @@ export function KasPrintModal({
               <p>Mengetahui,</p>
               <p className="font-bold">Ketua {pengaturan.namaRtRw}</p>
               <div className="my-2 flex flex-col items-center">
-                <RtStampSvg
-                  topText={pengaturan.stempelAtas}
-                  bottomText={pengaturan.stempelBawah}
-                  className="-rotate-6 h-20 w-20"
-                  label="SAH • TTE"
-                />
-                <p className="mt-1 text-[10px] font-semibold italic text-slate-600">
+                <div className="flex h-20 items-center justify-center">
+                  <RtStampSvg
+                    topText={pengaturan.stempelAtas}
+                    bottomText={pengaturan.stempelBawah}
+                    className="-rotate-6 h-20 w-20"
+                    label="SAH • TTE"
+                  />
+                </div>
+                <p className="mt-1.5 text-[10px] font-semibold italic text-slate-600">
                   Disetujui secara elektronik (TTE)
                 </p>
               </div>
@@ -263,10 +266,13 @@ export function KasPrintModal({
                 {pengaturan.namaKampungKelurahan}, {todayLabel}
               </p>
               <p className="font-bold">Bendahara {pengaturan.namaRtRw}</p>
-              <div className="my-2 flex h-24 flex-col items-center justify-center">
-                <span className="rounded-md border border-blue-800/40 bg-blue-50/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-blue-900">
-                  TTE BENDAHARA TERVERIFIKASI
-                </span>
+              <div className="my-2 flex flex-col items-center">
+                <div className="flex h-20 items-center justify-center">
+                  <BendaharaSealSvg
+                    namaRtRw={pengaturan.namaRtRw}
+                    className="-rotate-3"
+                  />
+                </div>
                 <p className="mt-1.5 text-[10px] font-semibold italic text-slate-600">
                   Dicatat &amp; diverifikasi secara elektronik
                 </p>
