@@ -114,10 +114,6 @@ export function SuratPrintModal({
                 PENGURUS LINGKUNGAN {pengaturan.namaRtRw}{" "}
                 {pengaturan.namaKampungKelurahan}
               </h1>
-              <p className="mt-1 text-xs text-slate-600">
-                Sekretariat: {pengaturan.alamatSekretariat} • Portal Digital:{" "}
-                {pengaturan.namaRtRw}
-              </p>
             </div>
           </header>
 

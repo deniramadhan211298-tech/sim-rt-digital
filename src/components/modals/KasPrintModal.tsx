@@ -93,7 +93,7 @@ export function KasPrintModal({
                 PENGURUS {pengaturan.namaRtRw} {pengaturan.namaKampungKelurahan}
               </h1>
               <p className="mt-1 text-xs font-semibold text-slate-700">
-                Sekretariat: {pengaturan.alamatSekretariat} • Periode: {summary.periodeLabel} • Dicetak {todayLabel}
+                Periode: {summary.periodeLabel} • Dicetak {todayLabel}
               </p>
             </div>
           </header>
