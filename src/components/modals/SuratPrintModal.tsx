@@ -108,12 +108,14 @@ export function SuratPrintModal({
             )}
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-slate-700">
-                {pengaturan.namaRtRw}
+                PENGURUS {pengaturan.namaRtRw}
               </p>
               <h1 className="mt-1 text-lg font-extrabold uppercase tracking-wide text-slate-950 sm:text-xl">
-                PENGURUS LINGKUNGAN {pengaturan.namaRtRw}{" "}
-                {pengaturan.namaKampungKelurahan}
+                {pengaturan.namaKampungKelurahan} • {pengaturan.namaKecamatan}
               </h1>
+              <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-slate-800">
+                {pengaturan.namaKabupatenKota}
+              </p>
             </div>
           </header>
 
@@ -137,7 +139,8 @@ export function SuratPrintModal({
           <div className="mt-6 space-y-4 text-sm leading-relaxed text-slate-900">
             <p>
               Yang bertanda tangan di bawah ini, Ketua {pengaturan.namaRtRw}{" "}
-              {pengaturan.namaKampungKelurahan}, dengan ini menerangkan bahwa:
+              {pengaturan.namaKampungKelurahan}, {pengaturan.namaKecamatan},{" "}
+              {pengaturan.namaKabupatenKota}, dengan ini menerangkan bahwa:
             </p>
 
             <table className="w-full border-collapse text-sm">
@@ -173,7 +176,9 @@ export function SuratPrintModal({
             </table>
 
             <p>
-              Orang tersebut di atas benar merupakan warga yang berdomisili dan tercatat pada administrasi kependudukan lingkungan {pengaturan.namaRtRw} {pengaturan.namaKampungKelurahan}. Surat pengantar ini diberikan untuk dipergunakan sebagaimana mestinya.
+              Orang tersebut di atas benar merupakan warga yang berdomisili dan tercatat pada administrasi kependudukan lingkungan {pengaturan.namaRtRw}{" "}
+              {pengaturan.namaKampungKelurahan}, {pengaturan.namaKecamatan},{" "}
+              {pengaturan.namaKabupatenKota}. Surat pengantar ini diberikan untuk dipergunakan sebagaimana mestinya.
             </p>
           </div>
 

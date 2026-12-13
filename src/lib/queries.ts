@@ -647,6 +647,8 @@ export async function getPengaturanLingkungan(): Promise<PengaturanLingkunganDTO
       id: row.id,
       namaRtRw: row.namaRtRw,
       namaKampungKelurahan: row.namaKampungKelurahan,
+      namaKecamatan: row.namaKecamatan,
+      namaKabupatenKota: row.namaKabupatenKota,
       alamatSekretariat: row.alamatSekretariat,
       namaKetuaRt: row.namaKetuaRt,
       namaBendahara: row.namaBendahara,

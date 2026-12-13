@@ -518,6 +518,8 @@ async function main() {
       id: "default",
       namaRtRw: "RT 03 / RW 08",
       namaKampungKelurahan: "Kelurahan Sukamaju",
+      namaKecamatan: "Kecamatan Sukamaju",
+      namaKabupatenKota: "Kota Bandung",
       alamatSekretariat: "Balai Warga Blok A1 No. 01",
       namaKetuaRt: "H. Ahmad Fauzi",
       namaBendahara: "Siti Rahmawati, S.E.",

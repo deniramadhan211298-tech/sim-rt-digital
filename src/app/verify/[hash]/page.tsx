@@ -31,7 +31,7 @@ async function VerifyContent({ params }: { params: Promise<{ hash: string }> }) 
           Dokumen Tidak Ditemukan
         </h1>
         <p className="mt-2 text-sm text-slate-300">
-          Kode QR <code className="rounded bg-white/10 px-1.5 py-0.5 text-rose-300">{hash}</code> tidak terdaftar dalam basis data resmi {pengaturan.namaRtRw} {pengaturan.namaKampungKelurahan}.
+          Kode QR <code className="rounded bg-white/10 px-1.5 py-0.5 text-rose-300">{hash}</code> tidak terdaftar dalam basis data resmi {pengaturan.namaRtRw}, {pengaturan.namaKampungKelurahan}, {pengaturan.namaKecamatan}, {pengaturan.namaKabupatenKota}.
         </p>
         <Link
           href="/"
@@ -120,6 +120,13 @@ async function VerifyContent({ params }: { params: Promise<{ hash: string }> }) 
         <div className="rounded-xl border border-emerald-500/15 bg-[#0b1913] p-3.5 sm:col-span-2">
           <dt className="text-xs text-slate-400">Keperluan</dt>
           <dd className="mt-1 text-slate-200">{surat.keperluan}</dd>
+        </div>
+        <div className="rounded-xl border border-emerald-500/15 bg-[#0b1913] p-3.5 sm:col-span-2">
+          <dt className="text-xs text-slate-400">Wilayah Penerbit Resmi</dt>
+          <dd className="mt-1 font-semibold text-slate-100">
+            {pengaturan.namaRtRw}, {pengaturan.namaKampungKelurahan},{" "}
+            {pengaturan.namaKecamatan}, {pengaturan.namaKabupatenKota}
+          </dd>
         </div>
         <div className="rounded-xl border border-emerald-500/15 bg-[#0b1913] p-3.5 sm:col-span-2">
           <dt className="text-xs text-slate-400">Penandatangan Digital</dt>

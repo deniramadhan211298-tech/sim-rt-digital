@@ -91,9 +91,12 @@ export function KasPrintModal({
                 LAPORAN PERTANGGUNGJAWABAN KEUANGAN LINGKUNGAN
               </p>
               <h1 className="mt-1 text-lg font-extrabold uppercase text-slate-950 sm:text-xl">
-                PENGURUS {pengaturan.namaRtRw} {pengaturan.namaKampungKelurahan}
+                PENGURUS {pengaturan.namaRtRw} • {pengaturan.namaKampungKelurahan}
               </h1>
-              <p className="mt-1 text-xs font-semibold text-slate-700">
+              <p className="mt-0.5 text-xs font-bold uppercase tracking-wide text-slate-800">
+                {pengaturan.namaKecamatan} • {pengaturan.namaKabupatenKota}
+              </p>
+              <p className="mt-1 text-xs font-semibold text-slate-600">
                 Periode: {summary.periodeLabel} • Dicetak {todayLabel}
               </p>
             </div>

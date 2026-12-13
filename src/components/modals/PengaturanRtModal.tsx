@@ -66,6 +66,10 @@ export function PengaturanRtModal({
   const [namaKampungKelurahan, setNamaKampungKelurahan] = useState(
     pengaturan.namaKampungKelurahan
   );
+  const [namaKecamatan, setNamaKecamatan] = useState(pengaturan.namaKecamatan);
+  const [namaKabupatenKota, setNamaKabupatenKota] = useState(
+    pengaturan.namaKabupatenKota
+  );
   const [alamatSekretariat, setAlamatSekretariat] = useState(
     pengaturan.alamatSekretariat
   );
@@ -117,6 +121,8 @@ export function PengaturanRtModal({
       const res = await updatePengaturanAction({
         namaRtRw,
         namaKampungKelurahan,
+        namaKecamatan,
+        namaKabupatenKota,
         alamatSekretariat,
         namaKetuaRt,
         namaBendahara,
@@ -260,14 +266,44 @@ export function PengaturanRtModal({
 
             <div>
               <label className="block text-xs font-semibold text-slate-300">
-                Nama Kampung / Kelurahan / Daerah
+                Desa / Kelurahan / Kampung
               </label>
               <input
                 type="text"
                 required
                 value={namaKampungKelurahan}
                 onChange={(e) => setNamaKampungKelurahan(e.target.value)}
-                placeholder="Contoh: Kampung Cempaka / Kel. Mekar"
+                placeholder="Contoh: Kelurahan Pabuaran"
+                className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-slate-300">
+                Kecamatan
+              </label>
+              <input
+                type="text"
+                required
+                value={namaKecamatan}
+                onChange={(e) => setNamaKecamatan(e.target.value)}
+                placeholder="Contoh: Kecamatan Cibinong"
+                className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300">
+                Kabupaten / Kota
+              </label>
+              <input
+                type="text"
+                required
+                value={namaKabupatenKota}
+                onChange={(e) => setNamaKabupatenKota(e.target.value)}
+                placeholder="Contoh: Kabupaten Bogor"
                 className="mt-1 w-full rounded-lg border border-emerald-500/25 bg-[#07110d] px-3 py-2.5 text-sm text-slate-100 focus:border-emerald-400 focus:outline-none"
               />
             </div>
@@ -275,7 +311,7 @@ export function PengaturanRtModal({
 
           <div>
             <label className="block text-xs font-semibold text-slate-300">
-              Alamat Sekretariat (Untuk Kop Surat &amp; Laporan)
+              Alamat Sekretariat (Info Internal Lingkungan)
             </label>
             <input
               type="text"

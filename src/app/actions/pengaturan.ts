@@ -15,6 +15,8 @@ function serializePengaturan(row: {
   id: string;
   namaRtRw: string;
   namaKampungKelurahan: string;
+  namaKecamatan: string;
+  namaKabupatenKota: string;
   alamatSekretariat: string;
   namaKetuaRt: string;
   namaBendahara: string;
@@ -30,6 +32,8 @@ function serializePengaturan(row: {
     id: row.id,
     namaRtRw: row.namaRtRw,
     namaKampungKelurahan: row.namaKampungKelurahan,
+    namaKecamatan: row.namaKecamatan,
+    namaKabupatenKota: row.namaKabupatenKota,
     alamatSekretariat: row.alamatSekretariat,
     namaKetuaRt: row.namaKetuaRt,
     namaBendahara: row.namaBendahara,
@@ -61,6 +65,8 @@ export async function updatePengaturanAction(
       update: {
         namaRtRw: parsed.data.namaRtRw,
         namaKampungKelurahan: parsed.data.namaKampungKelurahan,
+        namaKecamatan: parsed.data.namaKecamatan,
+        namaKabupatenKota: parsed.data.namaKabupatenKota,
         alamatSekretariat: parsed.data.alamatSekretariat,
         namaKetuaRt: parsed.data.namaKetuaRt,
         namaBendahara: parsed.data.namaBendahara,
@@ -81,6 +87,8 @@ export async function updatePengaturanAction(
         id: "default",
         namaRtRw: parsed.data.namaRtRw,
         namaKampungKelurahan: parsed.data.namaKampungKelurahan,
+        namaKecamatan: parsed.data.namaKecamatan,
+        namaKabupatenKota: parsed.data.namaKabupatenKota,
         alamatSekretariat: parsed.data.alamatSekretariat,
         namaKetuaRt: parsed.data.namaKetuaRt,
         namaBendahara: parsed.data.namaBendahara,
