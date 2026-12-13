@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import {
+  formatAlamatWarga,
   formatPeriodeLabel,
   formatWibDate,
   formatWibDateTime,
@@ -178,13 +179,15 @@ export async function querySurat(params: {
   ]);
 
   const niks = Array.from(new Set(rows.map((r) => r.nikPemohon)));
-  const wargaLookup =
+  const [wargaLookup, pengaturan] = await Promise.all([
     niks.length > 0
-      ? await prisma.masterWarga.findMany({
+      ? prisma.masterWarga.findMany({
           where: { nik: { in: niks } },
           select: { nik: true, blokAlamat: true },
         })
-      : [];
+      : Promise.resolve([]),
+    getPengaturanLingkungan(),
+  ]);
   const alamatMap = new Map(wargaLookup.map((w) => [w.nik, w.blokAlamat]));
 
   return {
@@ -201,7 +204,10 @@ export async function querySurat(params: {
       statusSurat: r.statusSurat,
       disetujuiOleh: r.disetujuiOleh,
       hashQr: r.hashQr,
-      blokAlamat: alamatMap.get(r.nikPemohon) ?? "RT 03 / RW 08",
+      blokAlamat: formatAlamatWarga(
+        alamatMap.get(r.nikPemohon) ?? "",
+        pengaturan.namaRtRw
+      ),
     })),
     total,
     page,
@@ -307,7 +313,7 @@ export async function queryKas(params: {
       : {}),
   };
 
-  const [total, rows, allBeforePeriod, allInPeriod, verifiedWarga] =
+  const [total, rows, allBeforePeriod, allInPeriod, verifiedWarga, pengaturan] =
     await Promise.all([
       prisma.kasIuran.count({ where }),
       prisma.kasIuran.findMany({
@@ -337,6 +343,7 @@ export async function queryKas(params: {
         orderBy: { tanggalDaftar: "asc" },
         select: { noKk: true, namaLengkap: true, blokAlamat: true },
       }),
+      getPengaturanLingkungan(),
     ]);
 
   let saldoAwal = 0;
@@ -382,7 +389,7 @@ export async function queryKas(params: {
     kepatuhanKk.push({
       noKk: w.noKk,
       kepalaKeluarga: w.namaLengkap,
-      blokAlamat: w.blokAlamat,
+      blokAlamat: formatAlamatWarga(w.blokAlamat, pengaturan.namaRtRw),
       statusIuran: record?.status ?? "BELUM",
       nominal: record?.nominal ?? 100000,
     });
@@ -595,7 +602,7 @@ export async function queryWarga(params: {
       : {}),
   };
 
-  const [total, rows] = await Promise.all([
+  const [total, rows, pengaturan] = await Promise.all([
     prisma.masterWarga.count({ where }),
     prisma.masterWarga.findMany({
       where,
@@ -614,6 +621,7 @@ export async function queryWarga(params: {
         tanggalDaftar: true,
       },
     }),
+    getPengaturanLingkungan(),
   ]);
 
   return {
@@ -622,7 +630,7 @@ export async function queryWarga(params: {
       nik: r.nik,
       noKk: r.noKk,
       namaLengkap: r.namaLengkap,
-      blokAlamat: r.blokAlamat,
+      blokAlamat: formatAlamatWarga(r.blokAlamat, pengaturan.namaRtRw),
       noWa: r.noWa,
       role: r.role,
       statusVerifikasi: r.statusVerifikasi,

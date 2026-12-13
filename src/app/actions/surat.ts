@@ -5,9 +5,13 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, requireVerifiedUser } from "@/lib/auth";
 import { generateDailySequence } from "@/lib/sequence";
-import { querySurat } from "@/lib/queries";
+import { getPengaturanLingkungan, querySurat } from "@/lib/queries";
 import { createSuratSchema } from "@/lib/validators";
-import { formatWibDate, formatWibDateTime } from "@/lib/format";
+import {
+  formatAlamatWarga,
+  formatWibDate,
+  formatWibDateTime,
+} from "@/lib/format";
 import type { ActionResult } from "@/app/actions/auth";
 import type { PaginatedResult, SuratDTO } from "@/types/sim";
 import type { StatusSurat } from "@/generated/prisma/enums";
@@ -56,23 +60,26 @@ export async function createSuratAction(
       };
     }
 
-    const created = await prisma.$transaction(async (tx) => {
-      const nomorSuratResmi = await generateDailySequence(tx, "SRT");
-      const hashQr = `rt03-${crypto.randomBytes(10).toString("hex")}`;
+    const [created, pengaturan] = await Promise.all([
+      prisma.$transaction(async (tx) => {
+        const nomorSuratResmi = await generateDailySequence(tx, "SRT");
+        const hashQr = `rt03-${crypto.randomBytes(10).toString("hex")}`;
 
-      return tx.pengajuanSurat.create({
-        data: {
-          nomorSuratResmi,
-          nikPemohon: user.nik,
-          namaPemohon: user.namaLengkap,
-          jenisSurat: parsed.data.jenisSurat,
-          keperluan: parsed.data.keperluan,
-          statusSurat: "MENUNGGU",
-          disetujuiOleh: null,
-          hashQr,
-        },
-      });
-    });
+        return tx.pengajuanSurat.create({
+          data: {
+            nomorSuratResmi,
+            nikPemohon: user.nik,
+            namaPemohon: user.namaLengkap,
+            jenisSurat: parsed.data.jenisSurat,
+            keperluan: parsed.data.keperluan,
+            statusSurat: "MENUNGGU",
+            disetujuiOleh: null,
+            hashQr,
+          },
+        });
+      }),
+      getPengaturanLingkungan(),
+    ]);
 
     revalidatePath("/");
 
@@ -92,7 +99,7 @@ export async function createSuratAction(
         statusSurat: created.statusSurat,
         disetujuiOleh: created.disetujuiOleh,
         hashQr: created.hashQr,
-        blokAlamat: user.blokAlamat,
+        blokAlamat: formatAlamatWarga(user.blokAlamat, pengaturan.namaRtRw),
       },
     };
   } catch (err) {
@@ -120,10 +127,13 @@ export async function approveSuratAction(
       },
     });
 
-    const warga = await prisma.masterWarga.findUnique({
-      where: { nik: updated.nikPemohon },
-      select: { blokAlamat: true },
-    });
+    const [warga, pengaturan] = await Promise.all([
+      prisma.masterWarga.findUnique({
+        where: { nik: updated.nikPemohon },
+        select: { blokAlamat: true },
+      }),
+      getPengaturanLingkungan(),
+    ]);
 
     revalidatePath("/");
     revalidatePath(`/verify/${updated.hashQr}`);
@@ -144,7 +154,7 @@ export async function approveSuratAction(
         statusSurat: updated.statusSurat,
         disetujuiOleh: updated.disetujuiOleh,
         hashQr: updated.hashQr,
-        blokAlamat: warga?.blokAlamat ?? "RT 03 / RW 08",
+        blokAlamat: formatAlamatWarga(warga?.blokAlamat ?? "", pengaturan.namaRtRw),
       },
     };
   } catch (err) {

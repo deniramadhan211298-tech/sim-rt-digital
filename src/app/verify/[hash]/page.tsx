@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getPengaturanLingkungan } from "@/lib/queries";
-import { formatWibDateTime } from "@/lib/format";
+import { formatAlamatWarga, formatWibDateTime } from "@/lib/format";
 
 async function VerifyContent({ params }: { params: Promise<{ hash: string }> }) {
   const { hash } = await params;
@@ -114,7 +114,8 @@ async function VerifyContent({ params }: { params: Promise<{ hash: string }> }) 
         <div className="rounded-xl border border-emerald-500/15 bg-[#0b1913] p-3.5">
           <dt className="text-xs text-slate-400">Nama Pemohon</dt>
           <dd className="mt-1 font-semibold text-slate-100">
-            {surat.namaPemohon} ({warga?.blokAlamat ?? pengaturan.namaRtRw})
+            {surat.namaPemohon} (
+            {formatAlamatWarga(warga?.blokAlamat ?? "", pengaturan.namaRtRw)})
           </dd>
         </div>
         <div className="rounded-xl border border-emerald-500/15 bg-[#0b1913] p-3.5 sm:col-span-2">

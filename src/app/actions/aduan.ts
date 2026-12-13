@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireVerifiedUser } from "@/lib/auth";
 import { generateDailySequence } from "@/lib/sequence";
-import { queryAduan } from "@/lib/queries";
+import { getPengaturanLingkungan, queryAduan } from "@/lib/queries";
 import { createAduanSchema, updateStatusAduanSchema } from "@/lib/validators";
-import { formatWibDateTime } from "@/lib/format";
+import { formatAlamatWarga, formatWibDateTime } from "@/lib/format";
 import type { ActionResult } from "@/app/actions/auth";
 import type { AduanDTO, PaginatedResult } from "@/types/sim";
 import type { StatusAduan } from "@/generated/prisma/enums";
@@ -42,11 +42,12 @@ export async function createAduanAction(
       };
     }
 
+    const pengaturan = await getPengaturanLingkungan();
     const created = await prisma.$transaction(async (tx) => {
       const nomorAduan = await generateDailySequence(tx, "ADU");
       const pelaporLabel = parsed.data.anonim
-        ? "Anonim (Warga RT 03)"
-        : `${user.namaLengkap} (${user.blokAlamat})`;
+        ? `Anonim (Warga ${pengaturan.namaRtRw})`
+        : `${user.namaLengkap} (${formatAlamatWarga(user.blokAlamat, pengaturan.namaRtRw)})`;
 
       return tx.laporAduan.create({
         data: {

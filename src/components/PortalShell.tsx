@@ -10,6 +10,7 @@ import {
   LogOut,
   MapPin,
   Menu,
+  Pencil,
   Settings2,
   ShieldCheck,
   Stamp,
@@ -20,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
+import { formatAlamatWarga } from "@/lib/format";
 import type { SessionUser } from "@/lib/auth";
 import type {
   AduanDTO,
@@ -36,6 +38,7 @@ import type {
 } from "@/types/sim";
 import { useToast } from "@/components/ui/ToastProvider";
 import { AuthModal } from "@/components/modals/AuthModal";
+import { EditAlamatModal } from "@/components/modals/EditAlamatModal";
 import { PengaturanBendaharaModal } from "@/components/modals/PengaturanBendaharaModal";
 import { PengaturanRtModal } from "@/components/modals/PengaturanRtModal";
 import {
@@ -107,12 +110,16 @@ export function PortalShell({
   const [pengaturan, setPengaturan] =
     useState<PengaturanLingkunganDTO>(initialPengaturan);
   const [authOpen, setAuthOpen] = useState(false);
+  const [editAlamatOpen, setEditAlamatOpen] = useState(false);
   const [pengaturanOpen, setPengaturanOpen] = useState(false);
   const [stempelBendaharaOpen, setStempelBendaharaOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   const isKetuaRt = currentUser?.role === "KETUA_RT";
   const isBendahara = currentUser?.role === "BENDAHARA";
+  const displayedAlamat = currentUser
+    ? formatAlamatWarga(currentUser.blokAlamat, pengaturan.namaRtRw)
+    : "";
 
   const isAdminWarga =
     currentUser?.role === "KETUA_RT" || currentUser?.role === "SEKRETARIS";
@@ -224,9 +231,15 @@ export function PortalShell({
                     <p className="whitespace-nowrap text-xs font-bold leading-tight text-slate-100">
                       {currentUser.namaLengkap}
                     </p>
-                    <p className="max-w-[200px] truncate text-[10px] text-slate-400">
-                      {currentUser.blokAlamat}
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setEditAlamatOpen(true)}
+                      title="Klik untuk ubah nomor rumah / blok Anda"
+                      className="mt-0.5 inline-flex max-w-[240px] items-center gap-1 text-[10px] text-slate-400 transition-colors hover:text-emerald-300 cursor-pointer"
+                    >
+                      <span className="truncate">{displayedAlamat}</span>
+                      <Pencil className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                    </button>
                   </div>
                   <span
                     className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold ${roleBadge.style}`}
@@ -500,15 +513,25 @@ export function PortalShell({
 
               {currentUser ? (
                 <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-bold text-slate-100">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-slate-100">
                       {currentUser.namaLengkap}
                     </p>
-                    <p className="text-xs text-emerald-300">
-                      {currentUser.role} • {currentUser.blokAlamat}
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMoreOpen(false);
+                        setEditAlamatOpen(true);
+                      }}
+                      className="mt-0.5 flex max-w-full items-center gap-1.5 text-left text-xs text-emerald-300 cursor-pointer"
+                    >
+                      <span className="break-words">
+                        {roleBadge?.label ?? currentUser.role} • {displayedAlamat}
+                      </span>
+                      <Pencil className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    </button>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -550,6 +573,20 @@ export function PortalShell({
         onClose={() => setAuthOpen(false)}
         onAuthenticated={handleAuthenticated}
       />
+
+      {currentUser && (
+        <EditAlamatModal
+          key={`edit-alamat-${currentUser.id}-${currentUser.blokAlamat}`}
+          open={editAlamatOpen}
+          currentUser={currentUser}
+          namaRtRw={pengaturan.namaRtRw}
+          onClose={() => setEditAlamatOpen(false)}
+          onUpdated={(updatedUser) => {
+            setCurrentUser(updatedUser);
+            router.refresh();
+          }}
+        />
+      )}
 
       {isKetuaRt && (
         <PengaturanRtModal

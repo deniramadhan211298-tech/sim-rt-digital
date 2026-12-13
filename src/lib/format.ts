@@ -84,3 +84,19 @@ export function formatWhatsAppUrl(phone: string, message?: string): string {
   const encodedMsg = message ? `?text=${encodeURIComponent(message)}` : "";
   return `https://wa.me/${normalized}${encodedMsg}`;
 }
+
+export function stripRtSuffix(blokAlamat: string): string {
+  return blokAlamat
+    .replace(/,?\s*RT\s*\d+\s*\/\s*RW\s*\d+/gi, "")
+    .replace(/,\s*$/, "")
+    .trim();
+}
+
+export function formatAlamatWarga(
+  blokAlamat: string,
+  namaRtRw: string
+): string {
+  const houseOnly = stripRtSuffix(blokAlamat);
+  if (!houseOnly) return namaRtRw;
+  return `${houseOnly}, ${namaRtRw}`;
+}
